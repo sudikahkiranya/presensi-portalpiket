@@ -351,6 +351,45 @@
   </div>
 </div>
 
+<!-- IZIN KELUAR SISWA MODAL -->
+<div id="izinModal" class="modal-overlay">
+  <div class="modal-box izin-modal-box">
+    <div class="history-modal-header">
+      <div>
+        <h3 class="history-modal-title">Persetujuan Izin Keluar Siswa</h3>
+        <p id="izinModalSubtitle" class="izin-modal-subtitle">Memuat daftar pengajuan izin...</p>
+      </div>
+      <div class="izin-header-actions">
+        <button type="button" class="izin-refresh-btn" onclick="IzinPiketEngine.load(true)" title="Muat Ulang Data Izin">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+        </button>
+        <button type="button" class="history-close-x" onclick="IzinPiketEngine.closeModal()" title="Tutup">✕</button>
+      </div>
+    </div>
+
+    <!-- Tab Filter Cepat -->
+    <div class="izin-tabs-bar" id="izinTabsBar">
+      <button type="button" class="izin-tab-btn is-active" data-tab="menunggu_persetujuan" onclick="IzinPiketEngine.setTab('menunggu_persetujuan')">
+        Menunggu ACC <span class="izin-tab-count" id="tabCountPending">0</span>
+      </button>
+      <button type="button" class="izin-tab-btn" data-tab="aktif_keluar" onclick="IzinPiketEngine.setTab('aktif_keluar')">
+        Disetujui / Sedang Keluar <span class="izin-tab-count" id="tabCountActive">0</span>
+      </button>
+      <button type="button" class="izin-tab-btn" data-tab="semua" onclick="IzinPiketEngine.setTab('semua')">
+        Semua Hari Ini <span class="izin-tab-count" id="tabCountAll">0</span>
+      </button>
+    </div>
+
+    <!-- Body Daftar Antrean -->
+    <div class="history-body-scroll">
+      <div id="izinQueueList" class="izin-queue-list"></div>
+    </div>
+  </div>
+</div>
+
 <!-- LOADING OVERLAY MODERN MINIMALIS -->
 <div id="loadingOverlay">
   <div>
@@ -558,6 +597,16 @@
             Cek Riwayat
           </button>
 
+          <button type="button" id="btnIzinKeluar" class="btn-izin-notif-wrap" onclick="IzinPiketEngine.openModal()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            <span>Izin Keluar</span>
+            <span id="izinPendingBadge" class="izin-notif-badge" hidden>0</span>
+          </button>
+
           <div id="adminFilter" class="admin-date-picker" style="display: none;">
             <input type="date" id="selectedDate" onchange="fetchData(this.value)">
           </div>
@@ -610,6 +659,7 @@
 </main>
 
 <script src="./js/riwayat-widget.js"></script>
+<script src="./js/izin-piket.js"></script>
 <script src="./js/dashboard.js"></script>
 </body>
 </html>

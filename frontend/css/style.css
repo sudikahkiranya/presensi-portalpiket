@@ -2537,3 +2537,318 @@ body.login-body > .container-login {
   box-shadow: 0 0 12px rgba(245, 158, 11, 0.22);
   animation: spinSyncBorderGlow 2.2s linear infinite;
 }
+
+/* ==========================================================================
+   14. IZIN KELUAR SISWA MODAL & BADGE NOTIFIKASI
+   ========================================================================== */
+.btn-izin-notif-wrap {
+  position: relative;
+}
+
+.izin-notif-badge {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.45);
+  border: 2px solid #ffffff;
+  pointer-events: none;
+}
+
+.izin-modal-box {
+  width: 760px !important;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 20px !important;
+  text-align: left !important;
+  box-sizing: border-box;
+}
+
+.izin-modal-subtitle {
+  margin: 2px 0 0 0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.izin-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.izin-refresh-btn {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  padding: 0 !important;
+  border-radius: 8px !important;
+  background: #f1f5f9 !important;
+  color: #475569 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.izin-refresh-btn:hover {
+  background: #e2e8f0 !important;
+  color: var(--text-dark) !important;
+}
+
+.izin-tabs-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.izin-tab-btn {
+  padding: 6px 12px !important;
+  border-radius: 8px !important;
+  background: #f1f5f9 !important;
+  color: #475569 !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.izin-tab-btn.is-active {
+  background: var(--primary) !important;
+  color: #ffffff !important;
+}
+
+.izin-tab-count {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  background: rgba(15, 23, 42, 0.1);
+}
+
+.izin-tab-btn.is-active .izin-tab-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.izin-queue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.izin-card {
+  background: #f8fafc;
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.izin-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.izin-student-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.izin-student-class {
+  font-weight: 500;
+  color: #64748b;
+  font-size: 12.5px;
+}
+
+.izin-time-sub {
+  font-size: 11.5px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.izin-badges-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.izin-mode-badge,
+.izin-status-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.izin-mode-badge.is-kembali {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.izin-mode-badge.is-pulang {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.izin-status-pill.is-pending {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.izin-status-pill.is-approved {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.izin-status-pill.is-out {
+  background: #fffbeb;
+  color: #b45309;
+  border: 1px solid #fde68a;
+}
+
+.izin-status-pill.is-done {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.izin-status-pill.is-rejected {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.izin-reason-box {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  color: #334155;
+  line-height: 1.45;
+}
+
+.izin-piket-note {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px dashed #e2e8f0;
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+.izin-meta-log {
+  margin-top: 7px;
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+.izin-approval-box {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.izin-note-input {
+  flex: 1;
+  min-width: 210px;
+  height: 36px !important;
+  font-size: 12.5px !important;
+}
+
+.izin-action-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.btn-izin-reject {
+  height: 36px !important;
+  padding: 0 12px !important;
+  border-radius: 8px !important;
+  background: #fee2e2 !important;
+  color: #b91c1c !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+}
+
+.btn-izin-reject:hover {
+  background: #fecaca !important;
+}
+
+.btn-izin-approve {
+  height: 36px !important;
+  padding: 0 14px !important;
+  border-radius: 8px !important;
+  background: #15803d !important;
+  color: #ffffff !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+}
+
+.btn-izin-approve:hover {
+  background: #166534 !important;
+}
+
+.izin-gate-bar {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed #cbd5e1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.izin-gate-hint {
+  font-size: 11.5px;
+  color: #475569;
+}
+
+.btn-izin-gate {
+  height: 32px !important;
+  padding: 0 12px !important;
+  border-radius: 8px !important;
+  background: #0284c7 !important;
+  color: #ffffff !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+
+.btn-izin-gate.is-return {
+  background: #0f766e !important;
+}
+
+.izin-empty-box {
+  text-align: center;
+  padding: 36px 16px;
+  font-size: 13px;
+  color: #64748b;
+  background: #f8fafc;
+  border: 1px dashed var(--border-light);
+  border-radius: 12px;
+}
+
+.izin-empty-box.is-error {
+  color: #b91c1c;
+  background: #fef2f2;
+  border-color: #fecaca;
+}

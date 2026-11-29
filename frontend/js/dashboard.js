@@ -336,6 +336,7 @@ async function fetchData(selectedDate) {
     applyFilter();
     updateSyncStatus();
     refreshServerSyncStatus(dateVal);
+    if (typeof IzinPiketEngine !== "undefined") IzinPiketEngine.load(false);
     markDataFreshAndResetPoll(); // <-- Tambahkan ini
     hideLoading();
     return true;
@@ -1644,6 +1645,7 @@ async function silentFetchData() {
       applyFilter.keepPage = true;
       applyFilter();
       refreshServerSyncStatus(dateVal);
+      if (typeof IzinPiketEngine !== "undefined") IzinPiketEngine.load(false);
       markDataFreshAndResetPoll(); // <-- Tambahkan ini
     }
   } catch (err) {
@@ -2335,6 +2337,12 @@ document.addEventListener("keydown", function (e) {
   const errorModal = document.getElementById("errorModal");
   if (errorModal && errorModal.classList.contains("active")) {
     closeError();
+    return;
+  }
+
+  const izinModal = document.getElementById("izinModal");
+  if (izinModal && izinModal.classList.contains("active")) {
+    IzinPiketEngine.closeModal();
     return;
   }
 
