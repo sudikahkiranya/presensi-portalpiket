@@ -278,6 +278,18 @@ const IzinPiketEngine = {
       return;
     }
 
+    // Cari data siswa di tabel dashboard untuk ambil rowIndex & idSiswa akurat
+    let matchedSiswa = null;
+    if (targetItem && Array.isArray(window.dataSiswa)) {
+      const tId = String(targetItem.id_siswa || targetItem.nis || targetItem.nisn || "").trim();
+      const tNama = String(targetItem.nama_siswa || "").trim().toLowerCase();
+      matchedSiswa = window.dataSiswa.find(s => {
+        const sId = String(s.idSiswa || s.id_siswa || s.nis || s.nisn || "").trim();
+        if (tId && sId) return sId === tId;
+        return tNama && String(s.nama || "").trim().toLowerCase() === tNama;
+      });
+    }
+
     this.processingIds.add(idIzin);
     this.renderList();
     if (typeof showLoading === "function") {
@@ -293,7 +305,9 @@ const IzinPiketEngine = {
           id_izin: idIzin,
           keputusan: keputusan,
           diproses_oleh: this.getPetugasName(),
-          catatan_piket: catatanPiket
+          catatan_piket: catatanPiket,
+          row_index: matchedSiswa?.rowIndex || "",
+          id_siswa: targetItem?.id_siswa || matchedSiswa?.idSiswa || matchedSiswa?.id_siswa || ""
         })
       });
 
