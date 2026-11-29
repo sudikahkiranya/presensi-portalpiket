@@ -246,6 +246,7 @@ const IzinPiketEngine = {
   async submitApproval(idIzin, keputusan) {
     if (this.processingIds.has(idIzin)) return;
 
+    const targetItem = this.items.find(i => String(i.id_izin) === String(idIzin));
     const noteInput = document.getElementById(`catatan_${idIzin}`);
     const catatanPiket = noteInput ? noteInput.value.trim() : "";
 
@@ -279,10 +280,20 @@ const IzinPiketEngine = {
         throw new Error(result?.message || "Gagal memproses persetujuan izin.");
       }
 
-      showToast(
-        keputusan === "approve" ? "Pengajuan izin berhasil disetujui." : "Pengajuan izin telah ditolak.",
-        "success"
-      );
+      const isLangsungPulang = keputusan === "approve" && targetItem?.mode_izin === "langsung_pulang";
+
+      if (isLangsungPulang) {
+        this.syncJamPulangToDashboard(targetItem, result.jam_pulang);
+        showToast(
+          `Izin disetujui. Jam pulang (${result.jam_pulang || "-"}) otomatis tercatat.`,
+          "success"
+        );
+      } else {
+        showToast(
+          keputusan === "approve" ? "Pengajuan izin berhasil disetujui." : "Pengajuan izin telah ditolak.",
+          "success"
+        );
+      }
 
       this.processingIds.delete(idIzin);
       await this.load(false);
