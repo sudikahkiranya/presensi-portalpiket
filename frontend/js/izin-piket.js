@@ -79,7 +79,14 @@ const IzinPiketEngine = {
 
       siswaRow.jamPulang = cleanJam;
       siswaRow.statusPulang = "Pulang";
-      siswaRow.keterangan = "Izin Pulang";
+
+      // Gabung keterangan secara bersih jika sebelumnya ada Dispensasi
+      const existingKet = String(siswaRow.keterangan || "").trim();
+      const ketParts = existingKet
+        ? existingKet.split("|").map(k => k.trim()).filter(k => k && k.toLowerCase() !== "izin pulang")
+        : [];
+      ketParts.push("Izin Pulang");
+      siswaRow.keterangan = ketParts.join(" | ");
 
       if (typeof applyFilter === "function") {
         applyFilter.keepPage = true;
