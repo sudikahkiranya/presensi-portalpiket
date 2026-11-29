@@ -65,10 +65,7 @@ const IzinPiketEngine = {
     this.isLoading = true;
 
     const listEl = document.getElementById("izinQueueList");
-    const subEl = document.getElementById("izinModalSubtitle");
     const tanggal = this.getTargetDate();
-
-    if (subEl) subEl.textContent = `Daftar pengajuan izin tanggal ${tanggal}`;
 
     if (showSpinner && listEl) {
       listEl.innerHTML = `
@@ -111,10 +108,10 @@ const IzinPiketEngine = {
     if (badgeEl) {
       if (pendingCount > 0) {
         badgeEl.textContent = pendingCount > 99 ? "99+" : String(pendingCount);
-        badgeEl.hidden = false;
+        badgeEl.style.display = "inline-flex";
       } else {
         badgeEl.textContent = "0";
-        badgeEl.hidden = true;
+        badgeEl.style.display = "none";
       }
     }
 
@@ -139,7 +136,7 @@ const IzinPiketEngine = {
 
   renderStatusPill(status) {
     const map = {
-      menunggu_persetujuan: { label: "Menunggu ACC", cls: "is-pending" },
+      menunggu_persetujuan: { label: "Menunggu Persetujuan", cls: "is-pending" },
       disetujui: { label: "Disetujui (Belum Keluar)", cls: "is-approved" },
       sedang_keluar: { label: "Sedang di Luar", cls: "is-out" },
       selesai: { label: "Selesai", cls: "is-done" },
@@ -186,7 +183,7 @@ const IzinPiketEngine = {
       if (item.status_izin === "menunggu_persetujuan") {
         actionAreaHtml = `
           <div class="izin-approval-box">
-            <input type="text" id="catatan_${id}" class="filter-input-text izin-note-input" placeholder="Catatan piket (opsional saat ACC, disarankan saat Tolak)..." ${isBusy ? "disabled" : ""}>
+            <input type="text" id="catatan_${id}" class="filter-input-text izin-note-input" placeholder="Catatan piket (opsional saat setujui, wajib saat tolak)..." ${isBusy ? "disabled" : ""}>
             <div class="izin-action-btns">
               <button type="button" class="btn-izin-reject" onclick="IzinPiketEngine.submitApproval('${id}', 'reject')" ${isBusy ? "disabled" : ""}>Tolak</button>
               <button type="button" class="btn-izin-approve" onclick="IzinPiketEngine.submitApproval('${id}', 'approve')" ${isBusy ? "disabled" : ""}>
@@ -215,7 +212,6 @@ const IzinPiketEngine = {
         `;
       }
 
-      // Timeline ringkas untuk status yang sudah diproses
       let metaLogs = [];
       if (item.diproses_oleh) metaLogs.push(`Diproses: <strong>${this.escapeHtml(item.diproses_oleh)}</strong> (${this.escapeHtml(item.waktu_keputusan || "-")})`);
       if (item.waktu_keluar) metaLogs.push(`Keluar: <strong>${this.escapeHtml(item.waktu_keluar)}</strong>`);
@@ -261,6 +257,9 @@ const IzinPiketEngine = {
 
     this.processingIds.add(idIzin);
     this.renderList();
+    if (typeof showLoading === "function") {
+      showLoading(keputusan === "approve" ? "Menyetujui pengajuan izin..." : "Menolak pengajuan izin...");
+    }
 
     try {
       const response = await fetch(API_URL, {
@@ -291,6 +290,8 @@ const IzinPiketEngine = {
       this.processingIds.delete(idIzin);
       this.renderList();
       showToast(err.message || "Terjadi kesalahan saat memproses izin.", "error");
+    } finally {
+      if (typeof hideLoading === "function") hideLoading();
     }
   },
 
@@ -299,6 +300,9 @@ const IzinPiketEngine = {
 
     this.processingIds.add(idIzin);
     this.renderList();
+    if (typeof showLoading === "function") {
+      showLoading(aksi === "keluar" ? "Mencatat jam keluar siswa..." : "Mencatat jam kembali siswa...");
+    }
 
     try {
       const response = await fetch(API_URL, {
@@ -328,6 +332,8 @@ const IzinPiketEngine = {
       this.processingIds.delete(idIzin);
       this.renderList();
       showToast(err.message || "Gagal mencatat waktu gerbang.", "error");
+    } finally {
+      if (typeof hideLoading === "function") hideLoading();
     }
   }
 };
