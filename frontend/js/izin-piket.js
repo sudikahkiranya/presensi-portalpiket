@@ -74,8 +74,12 @@ const IzinPiketEngine = {
 
     if (siswaRow) {
       const now = new Date();
-      const fallbackJam = now.toTimeString().slice(0, 8);
-      siswaRow.jamPulang = jamPulangServer || fallbackJam;
+      const fallbackJam = now.toTimeString().slice(0, 5); // HH:mm
+      const cleanJam = jamPulangServer ? String(jamPulangServer).trim().slice(0, 5) : fallbackJam;
+
+      siswaRow.jamPulang = cleanJam;
+      siswaRow.statusPulang = "Pulang";
+      siswaRow.keterangan = "Izin Pulang";
 
       if (typeof applyFilter === "function") {
         applyFilter.keepPage = true;

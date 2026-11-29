@@ -822,6 +822,22 @@ async function submitBulkStatusChange() {
     }
 
     targetSiswa.statusMasuk = finalStatus;
+    if (finalStatus === "Dispensasi" && keterangan) {
+      const existingKet = String(targetSiswa.keterangan || "").trim();
+      const hasIzinPulang = existingKet.split("|").some(part => part.trim().toLowerCase() === "izin pulang");
+
+      const ketParts = [];
+      if (finalStatus === "Dispensasi" && keterangan) {
+        ketParts.push(String(keterangan).trim());
+      }
+      if (hasIzinPulang) {
+        ketParts.push("Izin Pulang");
+      }
+
+      targetSiswa.statusMasuk = finalStatus;
+      targetSiswa.keterangan = ketParts.join(" | ");
+    }
+
     targetSiswa.keterangan = isReset ? "" : (finalStatus === "Dispensasi" ? keterangan : "");
 
     const existingIdx = queue.findIndex(item => Number(item.rowIndex) === Number(rowIdx));
@@ -1402,6 +1418,21 @@ function processStatusChange(rowIndex, newValue, tanggal, keterangan = "", isRes
     }
 
     targetSiswa.statusMasuk = finalStatus;
+    if (finalStatus === "Dispensasi" && keterangan) {
+      const existingKet = String(targetSiswa.keterangan || "").trim();
+      const hasIzinPulang = existingKet.split("|").some(part => part.trim().toLowerCase() === "izin pulang");
+
+      const ketParts = [];
+      if (finalStatus === "Dispensasi" && keterangan) {
+        ketParts.push(String(keterangan).trim());
+      }
+      if (hasIzinPulang) {
+        ketParts.push("Izin Pulang");
+      }
+
+      targetSiswa.statusMasuk = finalStatus;
+      targetSiswa.keterangan = ketParts.join(" | ");
+    }
     targetSiswa.keterangan = isReset ? "" : keterangan;
   }
 
