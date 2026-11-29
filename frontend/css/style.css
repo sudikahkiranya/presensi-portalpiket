@@ -2541,27 +2541,27 @@ body.login-body > .container-login {
 /* ==========================================================================
    14. IZIN KELUAR SISWA MODAL & BADGE NOTIFIKASI
    ========================================================================== */
-.btn-izin-notif-wrap {
+#btnIzinKeluar {
   position: relative;
 }
 
 .izin-notif-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
-  min-width: 20px;
-  padding: 0;
-  margin-left: 2px;
+  width: 19px;
+  height: 19px;
   border-radius: 50%;
-  background: #ca8a04;
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 700;
+  background: #f59e0b;
+  color: #422006;
+  font-size: 10.5px;
+  font-weight: 800;
   line-height: 1;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
-  flex-shrink: 0;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
 }
 
 .izin-modal-box {
@@ -2573,12 +2573,6 @@ body.login-body > .container-login {
   padding: 16px 20px !important;
   text-align: left !important;
   box-sizing: border-box;
-}
-
-.izin-modal-subtitle {
-  margin: 2px 0 0 0;
-  font-size: 12px;
-  color: #64748b;
 }
 
 .izin-header-actions {
