@@ -60,6 +60,30 @@ const IzinPiketEngine = {
       .replace(/"/g, "&quot;");
   },
 
+  syncJamPulangToDashboard(izinItem, jamPulangServer) {
+    if (!izinItem || !Array.isArray(window.dataSiswa)) return;
+
+    const targetId = String(izinItem.id_siswa || izinItem.nis || izinItem.nisn || "").trim();
+    const targetNama = String(izinItem.nama_siswa || "").trim().toLowerCase();
+
+    const siswaRow = window.dataSiswa.find(s => {
+      const sId = String(s.idSiswa || s.id_siswa || s.nis || s.nisn || "").trim();
+      if (targetId && sId) return sId === targetId;
+      return targetNama && String(s.nama || "").trim().toLowerCase() === targetNama;
+    });
+
+    if (siswaRow) {
+      const now = new Date();
+      const fallbackJam = now.toTimeString().slice(0, 8);
+      siswaRow.jamPulang = jamPulangServer || fallbackJam;
+
+      if (typeof applyFilter === "function") {
+        applyFilter.keepPage = true;
+        applyFilter();
+      }
+    }
+  },
+
   async load(showSpinner = false) {
     if (this.isLoading) return;
     this.isLoading = true;
@@ -103,7 +127,6 @@ const IzinPiketEngine = {
     const activeCount = this.items.filter(i => i.status_izin === "disetujui" || i.status_izin === "sedang_keluar").length;
     const allCount = this.items.length;
 
-    // 1. Update Badge Bulat di Tombol Header
     const badgeEl = document.getElementById("izinPendingBadge");
     if (badgeEl) {
       if (pendingCount > 0) {
@@ -115,7 +138,6 @@ const IzinPiketEngine = {
       }
     }
 
-    // 2. Update Counter Tab di Dalam Modal
     const elPending = document.getElementById("tabCountPending");
     const elActive = document.getElementById("tabCountActive");
     const elAll = document.getElementById("tabCountAll");
