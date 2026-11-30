@@ -1969,21 +1969,52 @@ async function cetakRekap() {
     }
 
     showLoading("Membuat berkas PDF rekap...");
+
+    // 1. Ambil URL terakhir sebelum generate sebagai pembanding
+    let prevUrl = "";
+    try {
+      const resPrev = await fetch(`${API_URL}?action=getLatestRekapUrl`);
+      const dataPrev = await resPrev.json();
+      if (dataPrev.success && dataPrev.result) {
+        prevUrl = String(dataPrev.result).trim();
+      }
+    } catch (e) {}
+
+    // 2. Picu pembuatan rekap PDF
     const urlRekap = `${API_URL}?action=buatRekapPresensiHarian&namaPetugas=${encodeURIComponent(namaPetugas)}&tanggal=${tanggalSelected}`;
     const resRekap = await fetch(urlRekap);
     const dataRekap = await resRekap.json();
 
     if (!dataRekap.success) throw new Error(dataRekap.message || "Gagal membuat rekap PDF.");
 
-    hideLoading();
-    showToast("Berhasil membuat rekap PDF!", "success");
-
     let pdfUrl = "";
     if (typeof dataRekap.result === "object" && dataRekap.result !== null) {
       pdfUrl = dataRekap.result.url || dataRekap.result.pdfUrl || dataRekap.result.downloadUrl || "";
     } else if (typeof dataRekap.result === "string") {
-      pdfUrl = dataRekap.result;
+      pdfUrl = dataRekap.result.trim();
     }
+
+    // 3. Tunggu sampai URL baru benar-benar tercatat di Sheet (berbeda dari prevUrl)
+    if (!pdfUrl || (prevUrl && pdfUrl === prevUrl)) {
+      for (let attempt = 0; attempt < 10; attempt++) {
+        await new Promise(r => setTimeout(r, 1500));
+        try {
+          const resCheck = await fetch(`${API_URL}?action=getLatestRekapUrl`);
+          const dataCheck = await resCheck.json();
+          const candidateUrl = (dataCheck.success && dataCheck.result)
+            ? String(dataCheck.result).trim()
+            : "";
+
+          if (candidateUrl && candidateUrl !== prevUrl) {
+            pdfUrl = candidateUrl;
+            break;
+          }
+        } catch (e) {}
+      }
+    }
+
+    hideLoading();
+    showToast("Berhasil membuat rekap PDF!", "success");
 
     if (!pdfUrl) throw new Error("Link PDF tidak ditemukan dari server.");
 
