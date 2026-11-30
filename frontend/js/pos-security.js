@@ -943,9 +943,9 @@ const PosSecurityApp = {
 
         this.renderScanResult({
           type: result.code === "COOLDOWN_1_MIN" ? "warn" : "err",
-          badge: result.code === "COOLDOWN_1_MIN" ? "JEDA PENGAMAN 1 MENIT" : "TIDAK ADA IZIN",
-          reason: item?.alasan_izin || "",
-          alert: result.code === "COOLDOWN_1_MIN" ? "SUDAH TERCATAT KELUAR" : "TIDAK DIIZINKAN",
+          badge: result.code === "COOLDOWN_1_MIN" ? "JEDA PENGAMAN 1 MENIT" : "BELUM ADA IZIN",
+          reason: "",
+          alert: result.code === "COOLDOWN_1_MIN" ? "SUDAH TERCATAT KELUAR" : "BELUM PENGAJUAN IZIN",
           student: fallbackStudent,
           rawId: cleanQr,
           time: new Date().toTimeString().slice(0, 8),
