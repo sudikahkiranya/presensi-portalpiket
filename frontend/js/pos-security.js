@@ -450,6 +450,18 @@ const PosSecurityApp = {
     }
   },
 
+  upsertIzinLocal(updatedItem) {
+    if (!updatedItem || !updatedItem.id_izin) return;
+    const idx = this.izinList.findIndex(i => i.id_izin === updatedItem.id_izin);
+    if (idx >= 0) {
+      this.izinList[idx] = Object.assign({}, this.izinList[idx], updatedItem);
+    } else {
+      this.izinList.unshift(updatedItem);
+    }
+    this.updateCounters();
+    this.renderMonitoringList();
+  },
+
   updateCounters() {
     const outCount = this.izinList.filter(i => i.status_izin === "sedang_keluar").length;
     const waitCount = this.izinList.filter(i => i.status_izin === "disetujui").length;
@@ -561,11 +573,53 @@ const PosSecurityApp = {
   },
 
   /* ========================================================================
-     3. PROSES SCAN QR & MANUAL FALLBACK
+     3. PROSES SCAN QR & MANUAL FALLBACK (1x ROUND-TRIP + INSTANT UI)
      ======================================================================== */
+  renderScanningPending(rawQr) {
+    clearTimeout(this.idleResetTimer);
+    clearInterval(this.undoTimer);
+    document.getElementById("btnUndoScan").style.display = "none";
+    document.getElementById("idleBox").style.display = "none";
+    document.getElementById("scanResultBox").style.display = "flex";
+
+    const badgeEl = document.getElementById("scanBadge");
+    badgeEl.textContent = "MEMPROSES QR";
+    badgeEl.className = "scan-badge-top badge-pulang";
+
+    const alertEl = document.getElementById("scanStatusAlert");
+    alertEl.textContent = "⏳ Memeriksa izin siswa...";
+    alertEl.className = "scan-status-alert status-warn";
+
+    // Pre-fill nama & kelas jika siswa sudah ada di daftar hari ini
+    const known = this.izinList.find(i => String(i.id_siswa || "").trim() === String(rawQr).trim());
+    document.getElementById("scanStudentName").textContent = known?.nama_siswa || `ID: ${rawQr}`;
+    document.getElementById("scanStudentClass").textContent = known?.kelas_siswa || "Menghubungi server...";
+    document.getElementById("scanTimeDigital").textContent = new Date().toTimeString().slice(0, 8);
+    document.getElementById("scanSubNote").textContent = "Mohon tunggu sebentar...";
+
+    const photoUrl = this.studentPhotoMap[String(rawQr).trim()] || "";
+    const imgEl = document.getElementById("scanPhotoImg");
+    const fallbackEl = document.getElementById("scanPhotoFallback");
+    fallbackEl.textContent = known ? this.getInitials(known.nama_siswa) : "QR";
+
+    if (photoUrl) {
+      imgEl.src = photoUrl;
+      imgEl.style.display = "block";
+      fallbackEl.style.display = "none";
+      imgEl.onerror = () => {
+        imgEl.style.display = "none";
+        fallbackEl.style.display = "block";
+      };
+    } else {
+      imgEl.style.display = "none";
+      fallbackEl.style.display = "block";
+    }
+  },
+
   async handleQrScan(rawQr) {
     if (this.isScanning) return;
     this.isScanning = true;
+    this.renderScanningPending(rawQr);
 
     const petugas = this.activeOfficer?.nama_security || "Pos Security";
 
@@ -617,7 +671,13 @@ const PosSecurityApp = {
             idIzin: item?.id_izin
           });
         }
-        await this.refreshDashboard(false);
+
+        // Langsung update list & counter di memori tanpa nembak server kedua kali
+        if (item) {
+          this.upsertIzinLocal(item);
+        } else {
+          this.refreshDashboard(false);
+        }
       } else {
         this.flashBody("flash-error");
         this.renderScanResult({
@@ -632,6 +692,7 @@ const PosSecurityApp = {
       }
     } catch (err) {
       this.flashBody("flash-error");
+      this.resetToIdle();
       this.showToast("Gagal terhubung ke server: " + err.message, "error");
     } finally {
       this.isScanning = false;
@@ -657,7 +718,11 @@ const PosSecurityApp = {
       if (!result.success) throw new Error(result.message);
 
       this.showToast(result.message, "success");
-      await this.refreshDashboard(false);
+      if (result.data) {
+        this.upsertIzinLocal(result.data);
+      } else {
+        await this.refreshDashboard(false);
+      }
     } catch (err) {
       this.showToast(err.message, "error");
     }
@@ -685,7 +750,11 @@ const PosSecurityApp = {
 
       this.showToast(result.message, "info");
       this.resetToIdle();
-      await this.refreshDashboard(false);
+      if (result.data) {
+        this.upsertIzinLocal(result.data);
+      } else {
+        await this.refreshDashboard(false);
+      }
     } catch (err) {
       this.showToast(err.message, "error");
     }
