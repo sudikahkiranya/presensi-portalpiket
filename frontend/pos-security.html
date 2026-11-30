@@ -167,7 +167,7 @@
           <img id="idleSchoolLogo" class="logo-idle-mode" src="assets/logo_sekolah.png" alt="Logo Sekolah">
           <div class="idle-date-text" id="idleDateText">Memuat tanggal...</div>
           <div class="idle-clock-digital" id="idleClockText">00:00:00</div>
-          <div class="idle-hint-pill">Arahkan kartu / QR siswa ke scanner</div>
+          <!-- <div class="idle-hint-pill">Scan QR Presensi Siswa</div> -->
         </div>
 
         <!-- SCAN RESULT MODE -->
@@ -200,19 +200,42 @@
         <div class="monitoring-header-left">
           <h2 class="monitoring-title">Monitoring Izin Disetujui</h2>
 
-          <div class="monitoring-filter-tabs" id="monitoringFilterTabs">
-            <button type="button" class="mon-tab active" data-filter="all" onclick="PosSecurityApp.setFilter('all')">
-              Semua (<span id="fCountAll">0</span>)
-            </button>
-            <button type="button" class="mon-tab" data-filter="sedang_keluar" onclick="PosSecurityApp.setFilter('sedang_keluar')">
-              Di Luar (<span id="fCountOut">0</span>)
-            </button>
-            <button type="button" class="mon-tab" data-filter="disetujui" onclick="PosSecurityApp.setFilter('disetujui')">
-              Menunggu (<span id="fCountWait">0</span>)
-            </button>
-            <button type="button" class="mon-tab" data-filter="selesai" onclick="PosSecurityApp.setFilter('selesai')">
-              Selesai (<span id="fCountDone">0</span>)
-            </button>
+          <div class="mon-toolbar-row">
+            <div class="monitoring-filter-tabs" id="monitoringFilterTabs">
+              <button type="button" class="mon-tab active" data-filter="all" onclick="PosSecurityApp.setFilter('all')">
+                Semua (<span id="fCountAll">0</span>)
+              </button>
+              <button type="button" class="mon-tab" data-filter="sedang_keluar" onclick="PosSecurityApp.setFilter('sedang_keluar')">
+                Di Luar (<span id="fCountOut">0</span>)
+              </button>
+              <button type="button" class="mon-tab" data-filter="selesai" onclick="PosSecurityApp.setFilter('selesai')">
+                Selesai (<span id="fCountDone">0</span>)
+              </button>
+            </div>
+
+            <div class="mon-search-wrap">
+              <svg class="mon-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+              <input
+                type="text"
+                id="monSearchInput"
+                class="mon-search-input"
+                placeholder="Cari nama siswa..."
+                autocomplete="off"
+                oninput="PosSecurityApp.setSearchQuery(this.value)"
+                onkeydown="if(event.key==='Escape'){ PosSecurityApp.clearSearch(true); }"
+              />
+              <button
+                type="button"
+                id="btnClearMonSearch"
+                class="mon-search-clear"
+                style="display: none;"
+                title="Hapus pencarian"
+                onclick="PosSecurityApp.clearSearch(true)"
+              >&times;</button>
+            </div>
           </div>
         </div>
 
@@ -231,10 +254,12 @@
             <div id="officerQuickList" class="officer-quick-list"></div>
             <hr class="popover-divider">
             <button type="button" class="popover-action-btn" onclick="PosSecurityApp.openProfileScreen()">
-              👥 Layar Pilih Profil
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              Layar Pilih Profil
             </button>
             <button type="button" class="popover-action-btn is-danger" onclick="PosSecurityApp.lockPos()">
-              🔒 Kunci Pos (Reset PIN)
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              Kunci Pos (Reset PIN)
             </button>
           </div>
         </div>

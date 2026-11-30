@@ -14,6 +14,7 @@ const PosSecurityApp = {
   activeOfficer: null,
   izinList: [],
   activeFilter: "all",
+  searchQuery: "",
   studentsMap: {},
   lastUndoContext: null,
   undoTimer: null,
@@ -651,16 +652,19 @@ const PosSecurityApp = {
 
   updateCounters() {
     const outCount = this.izinList.filter(i => i.status_izin === "sedang_keluar").length;
-    const waitCount = this.izinList.filter(i => i.status_izin === "disetujui").length;
     const doneCount = this.izinList.filter(i => i.status_izin === "selesai").length;
 
-    document.getElementById("countDiLuarText").textContent = outCount;
-    document.getElementById("countSelesaiText").textContent = doneCount;
+    const outEl = document.getElementById("countDiLuarText");
+    const doneEl = document.getElementById("countSelesaiText");
+    if (outEl) outEl.textContent = outCount;
+    if (doneEl) doneEl.textContent = doneCount;
 
-    document.getElementById("fCountAll").textContent = this.izinList.length;
-    document.getElementById("fCountOut").textContent = outCount;
-    document.getElementById("fCountWait").textContent = waitCount;
-    document.getElementById("fCountDone").textContent = doneCount;
+    const fAll = document.getElementById("fCountAll");
+    const fOut = document.getElementById("fCountOut");
+    const fDone = document.getElementById("fCountDone");
+    if (fAll) fAll.textContent = this.izinList.length;
+    if (fOut) fOut.textContent = outCount;
+    if (fDone) fDone.textContent = doneCount;
   },
 
   setFilter(filterKey) {
@@ -671,6 +675,27 @@ const PosSecurityApp = {
     this.renderMonitoringList();
   },
 
+  setSearchQuery(val) {
+    this.searchQuery = String(val || "");
+    const clearBtn = document.getElementById("btnClearMonSearch");
+    if (clearBtn) {
+      clearBtn.style.display = this.searchQuery.trim() ? "flex" : "none";
+    }
+    this.renderMonitoringList();
+  },
+
+  clearSearch(refocusScanner = false) {
+    this.searchQuery = "";
+    const inputEl = document.getElementById("monSearchInput");
+    const clearBtn = document.getElementById("btnClearMonSearch");
+    if (inputEl) inputEl.value = "";
+    if (clearBtn) clearBtn.style.display = "none";
+    this.renderMonitoringList();
+    if (refocusScanner) {
+      document.getElementById("qrScanInput")?.focus();
+    }
+  },
+  
   formatLiveDurationOut(waktuKeluar, nowRef = new Date()) {
     const parts = String(waktuKeluar || "").split(":").map(Number);
     if (parts.length < 2 || isNaN(parts[0])) return "00:00:00 di luar";
@@ -701,12 +726,23 @@ const PosSecurityApp = {
       return String(b.updated_at || "").localeCompare(String(a.updated_at || ""));
     });
 
-    const filtered = this.activeFilter === "all"
+    let filtered = this.activeFilter === "all"
       ? sorted
       : sorted.filter(i => i.status_izin === this.activeFilter);
 
+    const q = this.searchQuery.trim().toLowerCase();
+    if (q) {
+      filtered = filtered.filter(i =>
+        String(i.nama_siswa || "").toLowerCase().includes(q) ||
+        String(i.kelas_siswa || "").toLowerCase().includes(q)
+      );
+    }
+
     if (filtered.length === 0) {
-      container.innerHTML = `<div class="monitoring-empty">Tidak ada data izin pada kategori ini.</div>`;
+      const emptyMsg = q
+        ? `Tidak ditemukan siswa dengan kata kunci "${this.escapeHtml(this.searchQuery.trim())}".`
+        : `Tidak ada data izin pada kategori ini.`;
+      container.innerHTML = `<div class="monitoring-empty">${emptyMsg}</div>`;
       return;
     }
 
