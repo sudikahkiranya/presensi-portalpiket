@@ -7,6 +7,7 @@ const POS_SESSION_KEY = "pos_security_daily_session";
 const THEME_STORAGE_KEY = "sisensi_active_theme";
 const STUDENTS_CACHE_KEY = "pos_security_students_cache_v1";
 const SMART_POLL_INTERVAL_MS = 60000; // 1 menit
+const OFFICER_PHOTOS_CACHE_KEY = "pos_security_officer_photos_v1";
 
 const PosSecurityApp = {
   users: [],
@@ -27,6 +28,7 @@ const PosSecurityApp = {
     this.initTheme();
     this.startLiveClock();
     this.bindEvents();
+    this.preloadCachedOfficerPhotos(); // Preload foto security sejak halaman PIN terbuka
     this.loadStudentsCache();
     this.restoreDailySession();
   },
@@ -212,6 +214,48 @@ const PosSecurityApp = {
     inputEl.focus();
   },
 
+  preloadOfficerPhotos(usersList = [], waitMs = 0) {
+    const urls = [...new Set(
+      (Array.isArray(usersList) ? usersList : [])
+        .map(u => (typeof u === "string" ? u : u?.foto_url))
+        .filter(Boolean)
+    )];
+
+    if (urls.length === 0) return Promise.resolve();
+
+    try {
+      localStorage.setItem(OFFICER_PHOTOS_CACHE_KEY, JSON.stringify(urls));
+    } catch (e) {}
+
+    const decodeTasks = urls.map(url => new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => {
+        if (img.decode) {
+          img.decode().then(resolve).catch(resolve);
+        } else {
+          resolve();
+        }
+      };
+      img.onerror = resolve;
+      img.src = url;
+    }));
+
+    const allDone = Promise.all(decodeTasks);
+    if (!waitMs) return allDone;
+
+    const timeout = new Promise(resolve => setTimeout(resolve, waitMs));
+    return Promise.race([allDone, timeout]);
+  },
+
+  preloadCachedOfficerPhotos() {
+    try {
+      const savedUrls = JSON.parse(localStorage.getItem(OFFICER_PHOTOS_CACHE_KEY) || "[]");
+      if (Array.isArray(savedUrls) && savedUrls.length > 0) {
+        this.preloadOfficerPhotos(savedUrls, 0);
+      }
+    } catch (e) {}
+  },
+  
   showPinGate() {
     this.stopSmartPolling();
     document.getElementById("posAuthGate").style.display = "flex";
@@ -238,7 +282,7 @@ const PosSecurityApp = {
     const pin = inputEl ? inputEl.value.trim() : "";
 
     if (pin.length < 4) {
-      errEl.textContent = "Masukkan 4 digit PIN Pos Security.";
+      errEl.textContent = "Masukkan 4 digit PIN Autentikasi.";
       errEl.style.display = "block";
       inputEl?.focus();
       return;
@@ -259,7 +303,7 @@ const PosSecurityApp = {
       const result = await res.json();
 
       if (!result || result.success !== true) {
-        throw new Error(result?.message || "PIN Pos Security salah.");
+        throw new Error(result?.message || "PIN Autentikasi salah.");
       }
 
       this.users = Array.isArray(result.users) ? result.users : [];
@@ -270,6 +314,10 @@ const PosSecurityApp = {
       if (this.users.length === 0) {
         throw new Error("Belum ada petugas aktif di sheet user_security.");
       }
+
+      // Tunggu foto selesai di-decode di memori (maks 1.2 detik) sebelum layar pilih user muncul
+      if (btnSpan) btnSpan.textContent = "Menyiapkan profil...";
+      await this.preloadOfficerPhotos(this.users, 1200);
 
       this.showNetflixProfiles(this.users);
     } catch (err) {
@@ -284,7 +332,7 @@ const PosSecurityApp = {
       this.isVerifyingPin = false;
       if (inputEl) inputEl.disabled = false;
       if (btnEl) btnEl.disabled = false;
-      if (btnSpan) btnSpan.textContent = "Masuk Pos Security";
+      if (btnSpan) btnSpan.textContent = "Masuk";
     }
   },
 

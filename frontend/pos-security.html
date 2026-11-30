@@ -59,7 +59,7 @@
 
   <!-- AUTH & NETFLIX-STYLE PROFILE SELECTOR OVERLAY -->
   <div id="posAuthGate" class="auth-gate-backdrop">
-    <!-- SCREEN 1: GATE PIN HARIAN (SPLIT-SCREEN ALA PORTAL PIKET) -->
+    <!-- SCREEN 1: GATE PIN AUTENTIKASI (IDENTIK PORTAL PIKET) -->
     <main id="pinGateCard" class="container-login">
     <section class="login-visual" aria-label="Informasi sekolah">
         <div class="visual-copy">
@@ -74,14 +74,13 @@
         <header class="login-title-row">
         <img src="./assets/logo_sekolah.png" class="logo" alt="Logo sekolah" onerror="this.style.display='none'">
         <div class="login-heading">
-            <h2 id="posLoginTitle">Portal Pos Security</h2>
-            <p class="login-subtitle">Masukkan 4 digit PIN harian gerbang</p>
+            <h2 id="posLoginTitle">Portal Izin Keluar</h2>
         </div>
         </header>
 
         <form class="login-form" id="posPinForm" onsubmit="PosSecurityApp.submitPin(event)">
         <div class="login-field">
-            <label for="posPinInput">PIN Harian</label>
+            <label for="posPinInput">PIN Autentikasi</label>
             <div class="login-input-wrap">
             <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <rect x="4" y="10" width="16" height="11" rx="2"></rect>
@@ -95,7 +94,7 @@
                 inputmode="numeric"
                 pattern="[0-9]*"
                 maxlength="4"
-                placeholder="••••"
+                placeholder="Masukkan PIN autentikasi"
                 autocomplete="one-time-code"
                 required
             >
@@ -122,7 +121,7 @@
             <path d="M15 12H3"></path>
             <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path>
             </svg>
-            <span>Masuk Pos Security</span>
+            <span>Masuk</span>
         </button>
         </form>
 
