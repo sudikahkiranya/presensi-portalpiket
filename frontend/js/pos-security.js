@@ -809,6 +809,12 @@ const PosSecurityApp = {
     document.getElementById("idleBox").style.display = "none";
     document.getElementById("scanResultBox").style.display = "flex";
 
+    const reasonEl = document.getElementById("scanReasonHighlight");
+    if (reasonEl) {
+      reasonEl.style.display = "none";
+      reasonEl.innerHTML = "";
+    }
+
     const badgeEl = document.getElementById("scanBadge");
     badgeEl.textContent = "VERIFIKASI IZIN";
     badgeEl.className = "scan-badge-top badge-pulang";
@@ -861,27 +867,27 @@ const PosSecurityApp = {
           this.renderScanResult({
             type: "pulang",
             badge: "IZIN PULANG LANGSUNG",
+            reason: item?.alasan_izin || "",
             alert: "VALID — SILAKAN PULANG",
             student: item,
             rawId: cleanQr,
             time: item?.waktu_keputusan || new Date().toTimeString().slice(0, 8),
             noteHtml: this.buildDetailLinesHtml([
-              `Disetujui oleh: <strong>${this.escapeHtml(item?.diproses_oleh || "Piket")}</strong>`,
-              `Alasan: <strong>${this.escapeHtml(item?.alasan_izin || "-")}</strong>`
+              `Disetujui oleh: <strong>${this.escapeHtml(item?.diproses_oleh || "Piket")}</strong>`
             ]),
             canUndo: false
           });
         } else if (result.aksi_tercatat === "keluar") {
           this.renderScanResult({
             type: "ok",
-            badge: "KELUAR & KEMBALI",
+            badge: "IZIN KELUAR & KEMBALI",
+            reason: item?.alasan_izin || "",
             alert: "TERCATAT KELUAR SEKOLAH",
             student: item,
             rawId: cleanQr,
             time: item?.waktu_keluar,
             noteHtml: this.buildDetailLinesHtml([
-              `Dicatat oleh: <strong>${this.escapeHtml(petugas)}</strong>`,
-              `Alasan: <strong>${this.escapeHtml(item?.alasan_izin || "-")}</strong>`
+              `Dicatat oleh: <strong>${this.escapeHtml(petugas)}</strong>`
             ]),
             canUndo: true,
             idIzin: item?.id_izin
@@ -889,7 +895,8 @@ const PosSecurityApp = {
         } else if (result.aksi_tercatat === "kembali") {
           this.renderScanResult({
             type: "ok",
-            badge: "KELUAR & KEMBALI",
+            badge: "IZIN KELUAR & KEMBALI",
+            reason: item?.alasan_izin || "",
             alert: "TERCATAT KEMBALI KE SEKOLAH",
             student: item,
             rawId: cleanQr,
@@ -936,7 +943,8 @@ const PosSecurityApp = {
 
         this.renderScanResult({
           type: result.code === "COOLDOWN_1_MIN" ? "warn" : "err",
-          badge: result.code === "COOLDOWN_1_MIN" ? "JEDA PENGAMAN 1 MENIT" : "SCAN DITOLAK",
+          badge: result.code === "COOLDOWN_1_MIN" ? "JEDA PENGAMAN 1 MENIT" : "TIDAK ADA IZIN",
+          reason: item?.alasan_izin || "",
           alert: result.code === "COOLDOWN_1_MIN" ? "SUDAH TERCATAT KELUAR" : "TIDAK DIIZINKAN",
           student: fallbackStudent,
           rawId: cleanQr,
@@ -1015,13 +1023,24 @@ const PosSecurityApp = {
     }
   },
 
-  renderScanResult({ type, badge, alert, student, rawId, time, noteHtml, canUndo, idIzin }) {
+  renderScanResult({ type, badge, reason, alert, student, rawId, time, noteHtml, canUndo, idIzin }) {
     document.getElementById("idleBox").style.display = "none";
     document.getElementById("scanResultBox").style.display = "flex";
 
     const badgeEl = document.getElementById("scanBadge");
     badgeEl.textContent = badge;
     badgeEl.className = "scan-badge-top " + (type === "pulang" ? "badge-pulang" : (type === "ok" ? "badge-kembali" : "badge-error"));
+
+    const reasonEl = document.getElementById("scanReasonHighlight");
+    if (reasonEl) {
+      if (reason && String(reason).trim() && String(reason).trim() !== "-") {
+        reasonEl.innerHTML = `Alasan: <strong>${this.escapeHtml(reason)}</strong>`;
+        reasonEl.style.display = "inline-flex";
+      } else {
+        reasonEl.style.display = "none";
+        reasonEl.innerHTML = "";
+      }
+    }
 
     const alertEl = document.getElementById("scanStatusAlert");
     alertEl.textContent = alert;

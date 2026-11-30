@@ -1175,3 +1175,24 @@ body {
     opacity: 1;
   }
 }
+
+/* Highlight Alasan Izin di bawah badge mode izin */
+.scan-reason-highlight {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  margin-top: 2px;
+  margin-bottom: 2px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.06);
+  border-left: 3px solid var(--theme-primary, #7f1d1d);
+  font-size: 14px;
+  line-height: 1.35;
+  color: #334155;
+}
+
+.scan-reason-highlight strong {
+  color: #0f172a;
+  font-weight: 700;
+}

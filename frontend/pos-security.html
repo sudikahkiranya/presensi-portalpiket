@@ -178,15 +178,16 @@
           </div>
 
           <div class="scan-split-info">
-            <div id="scanBadge" class="scan-badge-top">KELUAR & KEMBALI</div>
-            <div id="scanStatusAlert" class="scan-status-alert">DICATAT KELUAR</div>
+            <div id="scanBadge" class="scan-badge-top badge-pulang">IZIN PULANG LANGSUNG</div>
+            <div id="scanReasonHighlight" class="scan-reason-highlight" style="display: none;"></div>
+            <div id="scanStatusAlert" class="scan-status-alert status-ok">VALID — SILAKAN PULANG</div>
             <div id="scanStudentName" class="scan-student-name">Nama Siswa</div>
             <div id="scanStudentClass" class="scan-student-class">Kelas • Alasan</div>
             <div id="scanTimeDigital" class="scan-time-digital">09:15:00</div>
             <div id="scanSubNote" class="scan-sub-note"></div>
 
-            <button type="button" id="btnUndoScan" class="btn-undo-scan" style="display:none;" onclick="PosSecurityApp.undoLastScan()">
-              ↩ Batalkan Scan (<span id="undoCountdown">10</span>d)
+            <button type="button" id="btnUndoScan" class="btn-undo-scan" style="display: none;" onclick="PosSecurityApp.undoLastScan()">
+            ↩ Batalkan Scan (<span id="undoCountdown">10</span> detik)
             </button>
           </div>
         </div>
