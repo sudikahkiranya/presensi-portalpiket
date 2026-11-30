@@ -223,33 +223,30 @@ body {
 .burgundyswatch { background: #824653; } .greenswatch { background: #15803d; } .blueswatch { background: #1d4ed8; } .orangeswatch { background: #c2410c; }
 .purpleswatch { background: #7e22ce; } .goldswatch { background: #b45309; } .blackswatch { background: #1e293b; } .whiteswatch { background: #f8fafc; }
 
-/* Active Officer Card Button (Kanan Monitoring Izin Disetujui) */
+/* Active Officer Button (Borderless: Foto di atas, Nama di bawah) */
 .officer-profile-card-btn {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 5px;
-  padding: 6px 12px;
+  padding: 4px 6px;
   border-radius: 12px;
-  border: 1.5px solid var(--theme-border-soft);
-  background: var(--theme-surface-soft);
+  border: none;
+  background: transparent;
   cursor: pointer;
-  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-  min-width: 86px;
+  transition: transform 0.15s ease, background-color 0.15s ease;
 }
 .officer-profile-card-btn:hover {
   transform: translateY(-1px);
-  border-color: var(--theme-primary);
-  box-shadow: 0 4px 12px rgba(var(--theme-glow-rgb), 0.16);
+  background: var(--theme-surface-soft);
 }
 .officer-avatar-box {
-  width: 44px;
-  height: 52px;
-  border-radius: 9px;
+  width: 46px;
+  height: 54px;
+  border-radius: 10px;
   overflow: hidden;
   background: linear-gradient(145deg, var(--theme-primary), var(--theme-primary-hover));
-  border: 2px solid #ffffff;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14);
   display: flex;
   align-items: center;
   justify-content: center;
