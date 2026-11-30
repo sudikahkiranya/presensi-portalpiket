@@ -1096,17 +1096,22 @@ body {
   position: fixed;
   inset: 0;
   z-index: 20000;
-  display: none;
+  display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(15, 23, 42, 0.28);
+  background: rgba(15, 23, 42, 0.24);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.16s ease, visibility 0.16s ease;
 }
 
 #loadingOverlay.is-active {
-  display: flex;
-  animation: popIn 0.2s ease;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 #loadingOverlay .loading-box {

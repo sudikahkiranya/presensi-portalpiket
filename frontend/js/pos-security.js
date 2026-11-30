@@ -256,7 +256,7 @@ const PosSecurityApp = {
     } catch (e) {}
   },
   
-  showLoading(text = "Memuat...") {
+  showLoading(text = "Login...") {
     const overlay = document.getElementById("loadingOverlay");
     const label = document.getElementById("loadingText");
     if (label) label.textContent = text;
