@@ -6,6 +6,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbxR0bwVJCXQY5DQKawqOBQO
 const POS_SESSION_KEY = "pos_security_daily_session";
 const THEME_STORAGE_KEY = "sisensi_active_theme";
 const STUDENT_PHOTO_CACHE_KEY = "pos_security_student_photos";
+const SMART_POLL_INTERVAL_MS = 60000; // 1 menit
 
 const PosSecurityApp = {
   users: [],
@@ -18,6 +19,8 @@ const PosSecurityApp = {
   idleResetTimer: null,
   pollTimer: null,
   isScanning: false,
+  isFetching: false,
+  lastSyncTimeStr: "",
 
   init() {
     this.initTheme();
@@ -72,6 +75,20 @@ const PosSecurityApp = {
       }
     });
 
+    // Smart Polling: pause saat minimize/hidden, langsung fetch saat dibuka kembali
+    document.addEventListener("visibilitychange", () => {
+      const dash = document.getElementById("posDashboard");
+      const isDashboardActive = dash && dash.style.display !== "none" && this.activeOfficer;
+      if (!isDashboardActive) return;
+
+      if (document.hidden) {
+        this.stopSmartPolling();
+      } else {
+        this.refreshDashboard(false);
+        this.startSmartPolling();
+      }
+    });
+
     const scanInput = document.getElementById("qrScanInput");
     if (scanInput) {
       scanInput.addEventListener("keydown", (e) => {
@@ -83,10 +100,17 @@ const PosSecurityApp = {
         }
       });
 
-      // Jaga fokus otomatis saat berada di layar dashboard dan tidak mengetik di tempat lain
+      // Jaga fokus otomatis saat berada di layar dashboard dan tidak mengetik/memilih di tempat lain
       document.addEventListener("click", (e) => {
         const dash = document.getElementById("posDashboard");
-        if (dash && dash.style.display !== "none" && !e.target.closest("button") && !e.target.closest("input")) {
+        if (
+          dash &&
+          dash.style.display !== "none" &&
+          !e.target.closest("button") &&
+          !e.target.closest("input") &&
+          !e.target.closest(".officer-switcher-wrapper") &&
+          !e.target.closest(".theme-picker-wrapper")
+        ) {
           scanInput.focus();
         }
       });
@@ -109,8 +133,8 @@ const PosSecurityApp = {
       if (clockEl) clockEl.textContent = timeStr;
       if (monDateEl) monDateEl.textContent = dateStr;
 
-      // Update live timer durasi siswa yang sedang di luar setiap 15 detik
-      if (now.getSeconds() % 15 === 0 && this.izinList.some(i => i.status_izin === "sedang_keluar")) {
+      // Update live timer durasi siswa yang sedang di luar setiap 15 detik (saat tab aktif)
+      if (!document.hidden && now.getSeconds() % 15 === 0 && this.izinList.some(i => i.status_izin === "sedang_keluar")) {
         this.renderMonitoringList();
       }
     };
@@ -153,6 +177,7 @@ const PosSecurityApp = {
   },
 
   showPinGate() {
+    this.stopSmartPolling();
     document.getElementById("posAuthGate").style.display = "flex";
     document.getElementById("pinGateCard").style.display = "block";
     document.getElementById("netflixProfileScreen").style.display = "none";
@@ -211,6 +236,7 @@ const PosSecurityApp = {
   },
 
   showNetflixProfiles(usersList) {
+    this.stopSmartPolling();
     document.getElementById("posAuthGate").style.display = "flex";
     document.getElementById("pinGateCard").style.display = "none";
     document.getElementById("netflixProfileScreen").style.display = "block";
@@ -253,7 +279,7 @@ const PosSecurityApp = {
     localStorage.removeItem(POS_SESSION_KEY);
     this.activeOfficer = null;
     this.users = [];
-    if (this.pollTimer) clearInterval(this.pollTimer);
+    this.stopSmartPolling();
     this.showPinGate();
   },
 
@@ -263,40 +289,111 @@ const PosSecurityApp = {
 
     this.renderOfficerSwitcher();
     this.refreshDashboard(false);
-
-    if (this.pollTimer) clearInterval(this.pollTimer);
-    this.pollTimer = setInterval(() => this.refreshDashboard(false), 25000);
+    this.startSmartPolling();
 
     setTimeout(() => document.getElementById("qrScanInput")?.focus(), 100);
   },
 
+  startSmartPolling() {
+    this.stopSmartPolling();
+    const scheduleNext = () => {
+      this.pollTimer = setTimeout(async () => {
+        if (!document.hidden && this.activeOfficer) {
+          await this.refreshDashboard(false);
+        }
+        if (!document.hidden && this.activeOfficer) {
+          scheduleNext();
+        }
+      }, SMART_POLL_INTERVAL_MS);
+    };
+    scheduleNext();
+  },
+
+  stopSmartPolling() {
+    if (this.pollTimer) {
+      clearTimeout(this.pollTimer);
+      this.pollTimer = null;
+    }
+  },
+
   renderOfficerSwitcher() {
     const nameEl = document.getElementById("activeOfficerName");
+    const photoEl = document.getElementById("activeOfficerPhoto");
+    const initialsEl = document.getElementById("activeOfficerInitials");
     const listEl = document.getElementById("officerQuickList");
-    if (nameEl && this.activeOfficer) {
-      nameEl.textContent = this.activeOfficer.nama_security;
+
+    if (this.activeOfficer) {
+      const nama = this.activeOfficer.nama_security || "Petugas";
+      const initials = this.getInitials(nama);
+      if (nameEl) nameEl.textContent = nama;
+      if (initialsEl) initialsEl.textContent = initials;
+
+      if (photoEl && initialsEl) {
+        if (this.activeOfficer.foto_url) {
+          photoEl.src = this.activeOfficer.foto_url;
+          photoEl.style.display = "block";
+          initialsEl.style.display = "none";
+          photoEl.onerror = () => {
+            photoEl.style.display = "none";
+            initialsEl.style.display = "flex";
+          };
+        } else {
+          photoEl.style.display = "none";
+          initialsEl.style.display = "flex";
+        }
+      }
     }
+
     if (listEl) {
-      listEl.innerHTML = this.users.map(u => {
-        const isCurrent = this.activeOfficer && u.id_security === this.activeOfficer.id_security;
-        const initials = this.getInitials(u.nama_security);
-        const avatarHtml = u.foto_url
-          ? `<img src="${this.escapeHtml(u.foto_url)}" alt="" onerror="this.remove()">`
-          : initials;
-        return `
-          <button type="button" class="officer-quick-item ${isCurrent ? "is-current" : ""}"
-            onclick="PosSecurityApp.selectOfficer('${this.escapeHtml(u.id_security)}')">
-            <span class="officer-mini-avatar">${avatarHtml}</span>
-            <span>${this.escapeHtml(u.nama_security)}</span>
-          </button>
-        `;
-      }).join("");
+      // Sembunyikan user yang sedang aktif dari opsi quick-switch
+      const otherUsers = this.users.filter(
+        u => !this.activeOfficer || String(u.id_security) !== String(this.activeOfficer.id_security)
+      );
+
+      if (otherUsers.length === 0) {
+        listEl.innerHTML = `<div class="officer-quick-empty">Tidak ada petugas lain</div>`;
+      } else {
+        listEl.innerHTML = otherUsers.map(u => {
+          const initials = this.getInitials(u.nama_security);
+          const avatarHtml = u.foto_url
+            ? `<img src="${this.escapeHtml(u.foto_url)}" alt="" onerror="this.remove()">`
+            : initials;
+          return `
+            <button type="button" class="officer-quick-item"
+              onclick="PosSecurityApp.selectOfficer('${this.escapeHtml(u.id_security)}')">
+              <span class="officer-mini-avatar">${avatarHtml}</span>
+              <span>${this.escapeHtml(u.nama_security)}</span>
+            </button>
+          `;
+        }).join("");
+      }
     }
   },
 
   /* ========================================================================
      2. DATA DASHBOARD & FOTO SISWA
      ======================================================================== */
+  setConnectionStatus(state) {
+    const statusBar = document.getElementById("statusBar");
+    const statusText = document.getElementById("statusText");
+    if (!statusBar || !statusText) return;
+
+    statusBar.classList.remove("online", "updating", "offline");
+    statusBar.classList.add(state);
+
+    if (state === "updating") {
+      statusText.textContent = "Update";
+      statusBar.title = "Sedang menyinkronkan data...";
+    } else if (state === "online") {
+      statusText.textContent = "Online";
+      const syncInfo = this.lastSyncTimeStr ? `Terakhir diperbarui: ${this.lastSyncTimeStr} • ` : "";
+      statusBar.title = `${syncInfo}Klik untuk refresh data`;
+    } else {
+      statusText.textContent = "Offline";
+      statusBar.title = "Koneksi terputus • Klik untuk coba lagi";
+    }
+  },
+
   async loadStudentPhotoMap() {
     const today = this.getTodayKey();
     try {
@@ -320,7 +417,10 @@ const PosSecurityApp = {
   },
 
   async refreshDashboard(notify = false) {
-    const statusText = document.getElementById("statusText");
+    if (this.isFetching) return;
+    this.isFetching = true;
+    this.setConnectionStatus("updating");
+
     try {
       const res = await fetch(`${API_URL}?action=getDashboardPosSecurity`);
       const result = await res.json();
@@ -339,17 +439,14 @@ const PosSecurityApp = {
       this.updateCounters();
       this.renderMonitoringList();
 
-      if (statusText) {
-        statusText.textContent = "● Online";
-        statusText.className = "online";
-      }
+      this.lastSyncTimeStr = new Date().toTimeString().slice(0, 8);
+      this.setConnectionStatus("online");
       if (notify) this.showToast("Data pos diperbarui.", "success", 2000);
     } catch (err) {
-      if (statusText) {
-        statusText.textContent = "● Offline";
-        statusText.className = "offline";
-      }
+      this.setConnectionStatus("offline");
       if (notify) this.showToast(err.message, "error");
+    } finally {
+      this.isFetching = false;
     }
   },
 

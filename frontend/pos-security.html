@@ -18,13 +18,24 @@
     </div>
 
     <div class="left-controls">
-      <div id="statusBar" onclick="PosSecurityApp.refreshDashboard(true)" title="Klik untuk refresh data">
-        <span id="statusText" class="online">● Online</span>
+      <!-- Status Pill: Online / Update / Offline -->
+      <div id="statusBar" class="status-pill online" onclick="PosSecurityApp.refreshDashboard(true)" title="Klik untuk refresh data">
+        <span class="status-spinner" aria-hidden="true"></span>
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="statusText">Online</span>
       </div>
 
       <!-- Theme Picker -->
       <div class="theme-picker-wrapper">
-        <button type="button" id="themePickerBtn" onclick="PosSecurityApp.toggleThemePopover(event)" title="Pilih Tema Warna">🎨</button>
+        <button type="button" id="themePickerBtn" onclick="PosSecurityApp.toggleThemePopover(event)" title="Pilih Tema Warna" aria-label="Pilih Tema Warna">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+            <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+            <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+            <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+          </svg>
+        </button>
         <div id="themePopover" class="theme-popover">
           <div class="theme-popover-header">Pilih Tema Warna</div>
           <div class="theme-color-grid">
@@ -43,27 +54,6 @@
       <!-- Counter Ringkas -->
       <div id="totalKeluarBox"><span>Di Luar:</span><span id="countDiLuarText">0</span></div>
       <div id="totalSelesaiBox"><span>Selesai:</span><span id="countSelesaiText">0</span></div>
-
-      <!-- Active Security Switcher Pill -->
-      <div class="officer-switcher-wrapper">
-        <button type="button" id="activeOfficerBtn" onclick="PosSecurityApp.toggleOfficerPopover(event)" title="Ganti Petugas Jaga">
-          <span class="officer-dot"></span>
-          <span id="activeOfficerName">Pilih Petugas</span>
-          <span class="chevron-icon">▾</span>
-        </button>
-
-        <div id="officerPopover" class="officer-popover">
-          <div class="officer-popover-header">Ganti Petugas Jaga</div>
-          <div id="officerQuickList" class="officer-quick-list"></div>
-          <hr class="popover-divider">
-          <button type="button" class="popover-action-btn" onclick="PosSecurityApp.openProfileScreen()">
-            👥 Layar Pilih Profil
-          </button>
-          <button type="button" class="popover-action-btn is-danger" onclick="PosSecurityApp.lockPos()">
-            🔒 Kunci Pos (Reset PIN)
-          </button>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -154,9 +144,34 @@
     <!-- KARTU KANAN: MONITORING IZIN DISETUJUI HARI INI -->
     <div class="card monitoring-card-fixed">
       <div class="monitoring-header">
-        <div>
-          <h2 class="monitoring-title">Monitoring Izin Disetujui</h2>
-          <div class="monitoring-subtitle" id="monitoringDateLabel">Hari ini</div>
+        <div class="monitoring-header-top">
+          <div class="monitoring-title-group">
+            <h2 class="monitoring-title">Monitoring Izin Disetujui</h2>
+            <div class="monitoring-subtitle" id="monitoringDateLabel">Hari ini</div>
+          </div>
+
+          <!-- Active Security Officer Card (Foto di atas, Nama di bawah) -->
+          <div class="officer-switcher-wrapper">
+            <button type="button" id="activeOfficerBtn" class="officer-profile-card-btn" onclick="PosSecurityApp.toggleOfficerPopover(event)" title="Klik untuk ganti petugas jaga">
+              <div class="officer-avatar-box">
+                <img id="activeOfficerPhoto" src="" alt="Foto Petugas" style="display:none;">
+                <span id="activeOfficerInitials" class="officer-avatar-initials">SC</span>
+              </div>
+              <span id="activeOfficerName" class="officer-card-name">Pilih Petugas</span>
+            </button>
+
+            <div id="officerPopover" class="officer-popover">
+              <div class="officer-popover-header">Ganti Petugas Jaga</div>
+              <div id="officerQuickList" class="officer-quick-list"></div>
+              <hr class="popover-divider">
+              <button type="button" class="popover-action-btn" onclick="PosSecurityApp.openProfileScreen()">
+                👥 Layar Pilih Profil
+              </button>
+              <button type="button" class="popover-action-btn is-danger" onclick="PosSecurityApp.lockPos()">
+                🔒 Kunci Pos (Reset PIN)
+              </button>
+            </div>
+          </div>
         </div>
 
         <div class="monitoring-filter-tabs" id="monitoringFilterTabs">
