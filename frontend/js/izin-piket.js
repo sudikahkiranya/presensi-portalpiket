@@ -353,7 +353,7 @@ const IzinPiketEngine = {
     }
   },
 
-  async submitGerbang(idIzin, aksi) {
+async submitGerbang(idIzin, aksi) {
     if (this.processingIds.has(idIzin)) return;
 
     this.processingIds.add(idIzin);
@@ -369,8 +369,9 @@ const IzinPiketEngine = {
         body: JSON.stringify({
           action: "catatGerbangIzin",
           id_izin: idIzin,
-          dicatat_oleh: this.getPetugasName(),
-          aksi: aksi
+          dicatat_oleh: `Piket - ${this.getPetugasName()}`,
+          aksi: aksi,
+          manual_fallback: true
         })
       });
 

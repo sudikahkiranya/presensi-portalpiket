@@ -12,6 +12,10 @@
       "destination": "/dashboard.html"
     },
     {
+      "source": "/pos-security",
+      "destination": "/pos-security.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/$1"
     }
