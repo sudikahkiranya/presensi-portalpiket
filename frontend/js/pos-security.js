@@ -5,7 +5,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbxR0bwVJCXQY5DQKawqOBQO
 
 const POS_SESSION_KEY = "pos_security_daily_session";
 const THEME_STORAGE_KEY = "sisensi_active_theme";
-const STUDENT_PHOTO_CACHE_KEY = "pos_security_student_photos";
+const STUDENTS_CACHE_KEY = "pos_security_students_cache_v1";
 const SMART_POLL_INTERVAL_MS = 60000; // 1 menit
 
 const PosSecurityApp = {
@@ -13,7 +13,7 @@ const PosSecurityApp = {
   activeOfficer: null,
   izinList: [],
   activeFilter: "all",
-  studentPhotoMap: {},
+  studentsMap: {}, // Dictionary { [nis]: { name, kelas, photo } }
   lastUndoContext: null,
   undoTimer: null,
   idleResetTimer: null,
@@ -26,7 +26,7 @@ const PosSecurityApp = {
     this.initTheme();
     this.startLiveClock();
     this.bindEvents();
-    this.loadStudentPhotoMap();
+    this.loadStudentsCache();
     this.restoreDailySession();
   },
 
@@ -100,7 +100,7 @@ const PosSecurityApp = {
         }
       });
 
-      // Jaga fokus otomatis saat berada di layar dashboard dan tidak mengetik/memilih di tempat lain
+      // Jaga fokus otomatis saat berada di layar dashboard dan tidak klik tombol/input lain
       document.addEventListener("click", (e) => {
         const dash = document.getElementById("posDashboard");
         if (
@@ -345,7 +345,6 @@ const PosSecurityApp = {
     }
 
     if (listEl) {
-      // Sembunyikan user yang sedang aktif dari opsi quick-switch
       const otherUsers = this.users.filter(
         u => !this.activeOfficer || String(u.id_security) !== String(this.activeOfficer.id_security)
       );
@@ -371,7 +370,7 @@ const PosSecurityApp = {
   },
 
   /* ========================================================================
-     2. DATA DASHBOARD & FOTO SISWA
+     2. CACHE DATABASE SISWA & DATA DASHBOARD
      ======================================================================== */
   setConnectionStatus(state) {
     const statusBar = document.getElementById("statusBar");
@@ -394,26 +393,67 @@ const PosSecurityApp = {
     }
   },
 
-  async loadStudentPhotoMap() {
+  async loadStudentsCache() {
     const today = this.getTodayKey();
     try {
-      const cached = JSON.parse(localStorage.getItem(STUDENT_PHOTO_CACHE_KEY) || "null");
-      if (cached && cached.date === today && cached.map) {
-        this.studentPhotoMap = cached.map;
+      const cached = JSON.parse(localStorage.getItem(STUDENTS_CACHE_KEY) || "null");
+      if (cached && cached.date === today && cached.map && Object.keys(cached.map).length > 0) {
+        this.studentsMap = cached.map;
+        this.preloadApprovedStudentPhotos();
         return;
       }
-      const res = await fetch(`${API_URL}?action=scannerGetStudents`);
-      const result = await res.json();
-      const list = Array.isArray(result) ? result : (result?.data || result?.students || []);
-      const map = {};
-      list.forEach(s => {
-        const id = String(s.nis || s.id_siswa || s.idSiswa || "").trim();
-        const foto = s.foto || s.foto_url || s.photo || "";
-        if (id && foto) map[id] = foto;
+
+      // Gunakan endpoint yang sama dengan app scanner agar struktur data & foto 100% seragam
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "getScannerDashboardData" })
       });
-      this.studentPhotoMap = map;
-      localStorage.setItem(STUDENT_PHOTO_CACHE_KEY, JSON.stringify({ date: today, map }));
-    } catch (e) {}
+      const result = await res.json();
+      const rawStudents = result?.students || {};
+      const compactMap = {};
+
+      Object.keys(rawStudents).forEach(nisKey => {
+        const s = rawStudents[nisKey] || {};
+        const cleanId = String(nisKey).trim();
+        if (!cleanId) return;
+        compactMap[cleanId] = {
+          name: s.name || s.nama || "",
+          kelas: s.class || s.kelas || "",
+          photo: s.photo || s.foto || ""
+        };
+      });
+
+      if (Object.keys(compactMap).length > 0) {
+        this.studentsMap = compactMap;
+        this.preloadApprovedStudentPhotos();
+        try {
+          localStorage.setItem(STUDENTS_CACHE_KEY, JSON.stringify({ date: today, map: compactMap }));
+        } catch (storageErr) {
+          console.warn("LocalStorage cache siswa penuh, tetap simpan di memori aktif.");
+        }
+      }
+    } catch (e) {
+      console.warn("Gagal memuat cache siswa:", e);
+    }
+  },
+
+  preloadApprovedStudentPhotos() {
+    if (!this.izinList.length || !Object.keys(this.studentsMap).length) return;
+    this.izinList.forEach(item => {
+      const id = String(item.id_siswa || "").trim();
+      const photoUrl = this.studentsMap[id]?.photo;
+      if (photoUrl) {
+        const img = new Image();
+        img.src = photoUrl;
+        if (img.decode) img.decode().catch(() => {});
+      }
+    });
+  },
+
+  getCachedStudent(idSiswa) {
+    const cleanId = String(idSiswa || "").trim();
+    return this.studentsMap[cleanId] || null;
   },
 
   async refreshDashboard(notify = false) {
@@ -436,6 +476,7 @@ const PosSecurityApp = {
       }
 
       this.izinList = Array.isArray(result.data) ? result.data : [];
+      this.preloadApprovedStudentPhotos();
       this.updateCounters();
       this.renderMonitoringList();
 
@@ -573,34 +614,15 @@ const PosSecurityApp = {
   },
 
   /* ========================================================================
-     3. PROSES SCAN QR & MANUAL FALLBACK (1x ROUND-TRIP + INSTANT UI)
+     3. PROSES SCAN QR & MANUAL FALLBACK (0ms STUDENT LOOKUP + 1x ROUND-TRIP)
      ======================================================================== */
-  renderScanningPending(rawQr) {
-    clearTimeout(this.idleResetTimer);
-    clearInterval(this.undoTimer);
-    document.getElementById("btnUndoScan").style.display = "none";
-    document.getElementById("idleBox").style.display = "none";
-    document.getElementById("scanResultBox").style.display = "flex";
-
-    const badgeEl = document.getElementById("scanBadge");
-    badgeEl.textContent = "MEMPROSES QR";
-    badgeEl.className = "scan-badge-top badge-pulang";
-
-    const alertEl = document.getElementById("scanStatusAlert");
-    alertEl.textContent = "⏳ Memeriksa izin siswa...";
-    alertEl.className = "scan-status-alert status-warn";
-
-    // Pre-fill nama & kelas jika siswa sudah ada di daftar hari ini
-    const known = this.izinList.find(i => String(i.id_siswa || "").trim() === String(rawQr).trim());
-    document.getElementById("scanStudentName").textContent = known?.nama_siswa || `ID: ${rawQr}`;
-    document.getElementById("scanStudentClass").textContent = known?.kelas_siswa || "Menghubungi server...";
-    document.getElementById("scanTimeDigital").textContent = new Date().toTimeString().slice(0, 8);
-    document.getElementById("scanSubNote").textContent = "Mohon tunggu sebentar...";
-
-    const photoUrl = this.studentPhotoMap[String(rawQr).trim()] || "";
+  applyStudentPhotoToScanCard(idSiswa, namaSiswa) {
+    const cached = this.getCachedStudent(idSiswa);
+    const photoUrl = cached?.photo || "";
     const imgEl = document.getElementById("scanPhotoImg");
     const fallbackEl = document.getElementById("scanPhotoFallback");
-    fallbackEl.textContent = known ? this.getInitials(known.nama_siswa) : "QR";
+
+    fallbackEl.textContent = this.getInitials(namaSiswa || cached?.name || "SW");
 
     if (photoUrl) {
       imgEl.src = photoUrl;
@@ -616,12 +638,45 @@ const PosSecurityApp = {
     }
   },
 
+  renderScanningPending(rawQr) {
+    clearTimeout(this.idleResetTimer);
+    clearInterval(this.undoTimer);
+    document.getElementById("btnUndoScan").style.display = "none";
+    document.getElementById("idleBox").style.display = "none";
+    document.getElementById("scanResultBox").style.display = "flex";
+
+    const badgeEl = document.getElementById("scanBadge");
+    badgeEl.textContent = "MEMPROSES QR";
+    badgeEl.className = "scan-badge-top badge-pulang";
+
+    const alertEl = document.getElementById("scanStatusAlert");
+    alertEl.textContent = "⏳ Memeriksa izin siswa...";
+    alertEl.className = "scan-status-alert status-warn";
+
+    const cleanId = String(rawQr || "").trim();
+    const cachedStudent = this.getCachedStudent(cleanId);
+    const knownIzin = this.izinList.find(i => String(i.id_siswa || "").trim() === cleanId);
+
+    const displayName = cachedStudent?.name || knownIzin?.nama_siswa || `ID: ${cleanId}`;
+    const displayClass = cachedStudent?.kelas || knownIzin?.kelas_siswa || "Memeriksa data...";
+
+    document.getElementById("scanStudentName").textContent = displayName;
+    document.getElementById("scanStudentClass").textContent = displayClass;
+    document.getElementById("scanTimeDigital").textContent = new Date().toTimeString().slice(0, 8);
+    document.getElementById("scanSubNote").textContent = "Menghubungi server...";
+
+    this.applyStudentPhotoToScanCard(cleanId, displayName);
+  },
+
   async handleQrScan(rawQr) {
     if (this.isScanning) return;
     this.isScanning = true;
-    this.renderScanningPending(rawQr);
+
+    const cleanQr = String(rawQr || "").trim();
+    this.renderScanningPending(cleanQr);
 
     const petugas = this.activeOfficer?.nama_security || "Pos Security";
+    const cachedStudent = this.getCachedStudent(cleanQr);
 
     try {
       const res = await fetch(API_URL, {
@@ -629,7 +684,7 @@ const PosSecurityApp = {
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
           action: "catatGerbangIzin",
-          id_siswa: rawQr,
+          id_siswa: cleanQr,
           dicatat_oleh: petugas
         })
       });
@@ -644,6 +699,7 @@ const PosSecurityApp = {
             badge: "IZIN PULANG LANGSUNG",
             alert: "VALID — SILAKAN PULANG",
             student: item,
+            rawId: cleanQr,
             time: item?.waktu_keputusan || new Date().toTimeString().slice(0, 8),
             note: `Disetujui oleh ${item?.diproses_oleh || "Piket"}. Tidak mencatat waktu tambahan di pos.`,
             canUndo: false
@@ -654,6 +710,7 @@ const PosSecurityApp = {
             badge: "KELUAR & KEMBALI",
             alert: "✓ TERCATAT KELUAR SEKOLAH",
             student: item,
+            rawId: cleanQr,
             time: item?.waktu_keluar,
             note: `Dicatat oleh ${petugas} • Alasan: ${item?.alasan_izin || "-"}`,
             canUndo: true,
@@ -665,6 +722,7 @@ const PosSecurityApp = {
             badge: "KELUAR & KEMBALI",
             alert: "✓ TERCATAT KEMBALI KE SEKOLAH",
             student: item,
+            rawId: cleanQr,
             time: item?.waktu_kembali,
             note: `Keluar pukul ${item?.waktu_keluar || "-"} • Dicatat kembali oleh ${petugas}`,
             canUndo: true,
@@ -672,7 +730,6 @@ const PosSecurityApp = {
           });
         }
 
-        // Langsung update list & counter di memori tanpa nembak server kedua kali
         if (item) {
           this.upsertIzinLocal(item);
         } else {
@@ -680,11 +737,17 @@ const PosSecurityApp = {
         }
       } else {
         this.flashBody("flash-error");
+        const fallbackStudent = item || {
+          id_siswa: cleanQr,
+          nama_siswa: cachedStudent?.name || `ID: ${cleanQr}`,
+          kelas_siswa: cachedStudent?.kelas || "-"
+        };
         this.renderScanResult({
           type: result.code === "COOLDOWN_1_MIN" ? "warn" : "err",
           badge: result.code === "COOLDOWN_1_MIN" ? "JEDA PENGAMAN 1 MENIT" : "SCAN DITOLAK",
           alert: result.code === "COOLDOWN_1_MIN" ? "⏳ SUDAH TERCATAT KELUAR" : "✕ TIDAK DIIZINKAN",
-          student: item || { nama_siswa: `ID: ${rawQr}`, kelas_siswa: "-" },
+          student: fallbackStudent,
+          rawId: cleanQr,
           time: new Date().toTimeString().slice(0, 8),
           note: result.message || "Izin tidak valid.",
           canUndo: false
@@ -760,7 +823,7 @@ const PosSecurityApp = {
     }
   },
 
-  renderScanResult({ type, badge, alert, student, time, note, canUndo, idIzin }) {
+  renderScanResult({ type, badge, alert, student, rawId, time, note, canUndo, idIzin }) {
     document.getElementById("idleBox").style.display = "none";
     document.getElementById("scanResultBox").style.display = "flex";
 
@@ -772,30 +835,17 @@ const PosSecurityApp = {
     alertEl.textContent = alert;
     alertEl.className = "scan-status-alert " + (type === "err" ? "status-err" : (type === "warn" ? "status-warn" : "status-ok"));
 
-    document.getElementById("scanStudentName").textContent = student?.nama_siswa || "-";
-    document.getElementById("scanStudentClass").textContent = student?.kelas_siswa || "-";
+    const idSiswa = String(student?.id_siswa || rawId || "").trim();
+    const cached = this.getCachedStudent(idSiswa);
+    const displayName = student?.nama_siswa || cached?.name || "-";
+    const displayClass = student?.kelas_siswa || cached?.kelas || "-";
+
+    document.getElementById("scanStudentName").textContent = displayName;
+    document.getElementById("scanStudentClass").textContent = displayClass;
     document.getElementById("scanTimeDigital").textContent = time || "-";
     document.getElementById("scanSubNote").textContent = note || "";
 
-    // Foto Siswa
-    const idSiswa = String(student?.id_siswa || "").trim();
-    const photoUrl = this.studentPhotoMap[idSiswa] || "";
-    const imgEl = document.getElementById("scanPhotoImg");
-    const fallbackEl = document.getElementById("scanPhotoFallback");
-    fallbackEl.textContent = this.getInitials(student?.nama_siswa || "SW");
-
-    if (photoUrl) {
-      imgEl.src = photoUrl;
-      imgEl.style.display = "block";
-      fallbackEl.style.display = "none";
-      imgEl.onerror = () => {
-        imgEl.style.display = "none";
-        fallbackEl.style.display = "block";
-      };
-    } else {
-      imgEl.style.display = "none";
-      fallbackEl.style.display = "block";
-    }
+    this.applyStudentPhotoToScanCard(idSiswa, displayName);
 
     // Undo button 10 detik
     clearInterval(this.undoTimer);
