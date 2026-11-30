@@ -256,6 +256,24 @@ const PosSecurityApp = {
     } catch (e) {}
   },
   
+  showLoading(text = "Memuat...") {
+    const overlay = document.getElementById("loadingOverlay");
+    const label = document.getElementById("loadingText");
+    if (label) label.textContent = text;
+    if (overlay) {
+      overlay.classList.add("is-active");
+      overlay.setAttribute("aria-hidden", "false");
+    }
+  },
+
+  hideLoading() {
+    const overlay = document.getElementById("loadingOverlay");
+    if (overlay) {
+      overlay.classList.remove("is-active");
+      overlay.setAttribute("aria-hidden", "true");
+    }
+  },
+
   showPinGate() {
     this.stopSmartPolling();
     document.getElementById("posAuthGate").style.display = "flex";
@@ -278,7 +296,6 @@ const PosSecurityApp = {
     const inputEl = document.getElementById("posPinInput");
     const errEl = document.getElementById("pinErrorMsg");
     const btnEl = document.getElementById("btnVerifyPin");
-    const btnSpan = btnEl?.querySelector("span");
     const pin = inputEl ? inputEl.value.trim() : "";
 
     if (pin.length < 4) {
@@ -292,7 +309,7 @@ const PosSecurityApp = {
     errEl.style.display = "none";
     if (inputEl) inputEl.disabled = true;
     if (btnEl) btnEl.disabled = true;
-    if (btnSpan) btnSpan.textContent = "Memverifikasi...";
+    this.showLoading("Login...");
 
     try {
       const res = await fetch(API_URL, {
@@ -315,8 +332,7 @@ const PosSecurityApp = {
         throw new Error("Belum ada petugas aktif di sheet user_security.");
       }
 
-      // Tunggu foto selesai di-decode di memori (maks 1.2 detik) sebelum layar pilih user muncul
-      if (btnSpan) btnSpan.textContent = "Menyiapkan profil...";
+      this.showLoading("Menyiapkan profil...");
       await this.preloadOfficerPhotos(this.users, 1200);
 
       this.showNetflixProfiles(this.users);
@@ -326,13 +342,13 @@ const PosSecurityApp = {
       if (inputEl) {
         inputEl.disabled = false;
         inputEl.value = "";
-        inputEl.focus();
+        setTimeout(() => inputEl.focus(), 60);
       }
     } finally {
       this.isVerifyingPin = false;
+      this.hideLoading();
       if (inputEl) inputEl.disabled = false;
       if (btnEl) btnEl.disabled = false;
-      if (btnSpan) btnSpan.textContent = "Masuk";
     }
   },
 
@@ -1015,5 +1031,6 @@ const PosSecurityApp = {
     document.getElementById("appToast")?.classList.remove("is-visible");
   }
 };
+
 
 document.addEventListener("DOMContentLoaded", () => PosSecurityApp.init());
