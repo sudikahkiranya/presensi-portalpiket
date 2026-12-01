@@ -3,13 +3,13 @@
    ========================================================================== */
 const API_URL = "https://script.google.com/macros/s/AKfycbxR0bwVJCXQY5DQKawqOBQO6vNwU8UMFLJ3AuBytSRgQR3TW9rJZ0r58JGkL2u_HxYMhw/exec";
 
-const POS_SESSION_KEY = "pos_security_daily_session";
+const IZIN_KELUAR_SESSION_KEY = "izin_keluar_daily_session";
 const THEME_STORAGE_KEY = "sisensi_active_theme";
-const STUDENTS_CACHE_KEY = "pos_security_students_cache_v2";
-const OFFICER_PHOTOS_CACHE_KEY = "pos_security_officer_photos_v1";
+const STUDENTS_CACHE_KEY = "izin_keluar_students_cache_v2";
+const OFFICER_PHOTOS_CACHE_KEY = "izin_keluar_officer_photos_v1";
 const SMART_POLL_INTERVAL_MS = 60000; // 1 menit
 
-const PosSecurityApp = {
+const IzinKeluarApp = {
   users: [],
   activeOfficer: null,
   izinList: [],
@@ -26,12 +26,21 @@ const PosSecurityApp = {
   lastSyncTimeStr: "",
 
   init() {
+    this.cleanupLegacyStorage();
     this.initTheme();
     this.startLiveClock();
     this.bindEvents();
     this.preloadCachedOfficerPhotos();
     this.loadStudentsCache();
     this.restoreDailySession();
+  },
+
+  cleanupLegacyStorage() {
+    try {
+      localStorage.removeItem("pos_security_daily_session");
+      localStorage.removeItem("pos_security_students_cache_v2");
+      localStorage.removeItem("pos_security_officer_photos_v1");
+    } catch (e) {}
   },
 
   getTodayKey() {
@@ -145,8 +154,8 @@ const PosSecurityApp = {
         if (pinInput.value !== digitsOnly) {
           pinInput.value = digitsOnly;
         }
-        if (digitsOnly.length === 4 && !PosSecurityApp.isVerifyingPin) {
-          PosSecurityApp.submitPin();
+        if (digitsOnly.length === 4 && !IzinKeluarApp.isVerifyingPin) {
+          IzinKeluarApp.submitPin();
         }
       });
     }
@@ -250,7 +259,7 @@ const PosSecurityApp = {
   restoreDailySession() {
     const today = this.getTodayKey();
     try {
-      const raw = JSON.parse(localStorage.getItem(POS_SESSION_KEY) || "null");
+      const raw = JSON.parse(localStorage.getItem(IZIN_KELUAR_SESSION_KEY) || "null");
       if (raw && raw.date === today && raw.pinVerified) {
         this.users = Array.isArray(raw.users) ? raw.users : [];
         if (raw.activeOfficer) {
@@ -265,12 +274,12 @@ const PosSecurityApp = {
       }
     } catch (e) {}
 
-    localStorage.removeItem(POS_SESSION_KEY);
+    localStorage.removeItem(IZIN_KELUAR_SESSION_KEY);
     this.showPinGate();
   },
 
   saveDailySession() {
-    localStorage.setItem(POS_SESSION_KEY, JSON.stringify({
+    localStorage.setItem(IZIN_KELUAR_SESSION_KEY, JSON.stringify({
       date: this.getTodayKey(),
       pinVerified: true,
       users: this.users,
@@ -295,7 +304,7 @@ const PosSecurityApp = {
 
   async submitPin(e) {
     if (e) e.preventDefault();
-    if (PosSecurityApp.isVerifyingPin) return;
+    if (IzinKeluarApp.isVerifyingPin) return;
 
     const inputEl = document.getElementById("posPinInput");
     const errEl = document.getElementById("pinErrorMsg");
@@ -309,17 +318,17 @@ const PosSecurityApp = {
       return;
     }
 
-    PosSecurityApp.isVerifyingPin = true;
+    IzinKeluarApp.isVerifyingPin = true;
     errEl.style.display = "none";
     if (inputEl) inputEl.disabled = true;
     if (btnEl) btnEl.disabled = true;
-    PosSecurityApp.showLoading("Login...");
+    IzinKeluarApp.showLoading("Login...");
 
     try {
       const res = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "verifyPinPosSecurity", pin })
+        body: JSON.stringify({ action: "verifyPinIzinKeluar", pin })
       });
       const result = await res.json();
 
@@ -327,19 +336,19 @@ const PosSecurityApp = {
         throw new Error(result?.message || "PIN Autentikasi salah.");
       }
 
-      PosSecurityApp.users = Array.isArray(result.users) ? result.users : [];
-      PosSecurityApp.activeOfficer = null;
-      PosSecurityApp.saveDailySession();
+      IzinKeluarApp.users = Array.isArray(result.users) ? result.users : [];
+      IzinKeluarApp.activeOfficer = null;
+      IzinKeluarApp.saveDailySession();
       if (inputEl) inputEl.value = "";
 
-      if (PosSecurityApp.users.length === 0) {
-        throw new Error("Belum ada petugas aktif di sheet user_security.");
+      if (IzinKeluarApp.users.length === 0) {
+        throw new Error("Belum ada petugas aktif di sheet user_izin_keluar.");
       }
 
-      PosSecurityApp.showLoading("Menyiapkan profil...");
-      await PosSecurityApp.preloadOfficerPhotos(PosSecurityApp.users, 1200);
+      IzinKeluarApp.showLoading("Menyiapkan profil...");
+      await IzinKeluarApp.preloadOfficerPhotos(IzinKeluarApp.users, 1200);
 
-      PosSecurityApp.showNetflixProfiles(PosSecurityApp.users);
+      IzinKeluarApp.showNetflixProfiles(IzinKeluarApp.users);
     } catch (err) {
       errEl.textContent = err.message;
       errEl.style.display = "block";
@@ -349,15 +358,15 @@ const PosSecurityApp = {
         setTimeout(() => inputEl.focus(), 60);
       }
     } finally {
-      PosSecurityApp.isVerifyingPin = false;
-      PosSecurityApp.hideLoading();
+      IzinKeluarApp.isVerifyingPin = false;
+      IzinKeluarApp.hideLoading();
       if (inputEl) inputEl.disabled = false;
       if (btnEl) btnEl.disabled = false;
     }
   },
 
   getInitials(name) {
-    const parts = String(name || "SC").trim().split(/\s+/);
+    const parts = String(name || "PT").trim().split(/\s+/);
     if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
     return (parts[0][0] + parts[1][0]).toUpperCase();
   },
@@ -371,30 +380,32 @@ const PosSecurityApp = {
 
     const grid = document.getElementById("netflixProfileGrid");
     grid.innerHTML = usersList.map(u => {
-      const initials = this.getInitials(u.nama_security);
+      const nama = u.nama_petugas || "Petugas";
+      const id = u.id_petugas || "";
+      const initials = this.getInitials(nama);
       const imgHtml = u.foto_url
-        ? `<img src="${this.escapeHtml(u.foto_url)}" alt="${this.escapeHtml(u.nama_security)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+        ? `<img src="${this.escapeHtml(u.foto_url)}" alt="${this.escapeHtml(nama)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
            <span class="netflix-initials" style="display:none;">${initials}</span>`
         : `<span class="netflix-initials">${initials}</span>`;
 
       return `
-        <button type="button" class="netflix-card" onclick="PosSecurityApp.selectOfficer('${this.escapeHtml(u.id_security)}')">
+        <button type="button" class="netflix-card" onclick="IzinKeluarApp.selectOfficer('${this.escapeHtml(id)}')">
           <div class="netflix-portrait-frame">${imgHtml}</div>
-          <div class="netflix-name">${this.escapeHtml(u.nama_security)}</div>
+          <div class="netflix-name">${this.escapeHtml(nama)}</div>
         </button>
       `;
     }).join("");
   },
 
-  selectOfficer(idSecurity) {
-    const found = this.users.find(u => String(u.id_security) === String(idSecurity));
+  selectOfficer(idPetugas) {
+    const found = this.users.find(u => String(u.id_petugas) === String(idPetugas));
     if (!found) return;
 
     this.activeOfficer = found;
     this.saveDailySession();
     document.getElementById("officerPopover")?.classList.remove("is-open");
     this.enterDashboard();
-    this.showToast(`Petugas aktif: ${found.nama_security}`, "success", 2200);
+    this.showToast(`Petugas aktif: ${found.nama_petugas}`, "success", 2200);
   },
 
   openProfileScreen() {
@@ -402,8 +413,8 @@ const PosSecurityApp = {
     this.showNetflixProfiles(this.users);
   },
 
-  lockPos() {
-    localStorage.removeItem(POS_SESSION_KEY);
+  lockPortal() {
+    localStorage.removeItem(IZIN_KELUAR_SESSION_KEY);
     this.activeOfficer = null;
     this.users = [];
     this.stopSmartPolling();
@@ -450,7 +461,7 @@ const PosSecurityApp = {
     const listEl = document.getElementById("officerQuickList");
 
     if (this.activeOfficer) {
-      const nama = this.activeOfficer.nama_security || "Petugas";
+      const nama = this.activeOfficer.nama_petugas || "Petugas";
       const initials = this.getInitials(nama);
       if (nameEl) nameEl.textContent = nama;
       if (initialsEl) initialsEl.textContent = initials;
@@ -473,22 +484,23 @@ const PosSecurityApp = {
 
     if (listEl) {
       const otherUsers = this.users.filter(
-        u => !this.activeOfficer || String(u.id_security) !== String(this.activeOfficer.id_security)
+        u => !this.activeOfficer || String(u.id_petugas) !== String(this.activeOfficer.id_petugas)
       );
 
       if (otherUsers.length === 0) {
         listEl.innerHTML = `<div class="officer-quick-empty">Tidak ada petugas lain</div>`;
       } else {
         listEl.innerHTML = otherUsers.map(u => {
-          const initials = this.getInitials(u.nama_security);
+          const nama = u.nama_petugas || "Petugas";
+          const initials = this.getInitials(nama);
           const avatarHtml = u.foto_url
             ? `<img src="${this.escapeHtml(u.foto_url)}" alt="" onerror="this.remove()">`
             : initials;
           return `
             <button type="button" class="officer-quick-item"
-              onclick="PosSecurityApp.selectOfficer('${this.escapeHtml(u.id_security)}')">
+              onclick="IzinKeluarApp.selectOfficer('${this.escapeHtml(u.id_petugas)}')">
               <span class="officer-mini-avatar">${avatarHtml}</span>
-              <span>${this.escapeHtml(u.nama_security)}</span>
+              <span>${this.escapeHtml(nama)}</span>
             </button>
           `;
         }).join("");
@@ -609,7 +621,7 @@ const PosSecurityApp = {
     this.setConnectionStatus("updating");
 
     try {
-      const res = await fetch(`${API_URL}?action=getDashboardPosSecurity`);
+      const res = await fetch(`${API_URL}?action=getDashboardIzinKeluar`);
       const result = await res.json();
       if (!result || result.success !== true) throw new Error(result?.message || "Gagal memuat data.");
 
@@ -629,7 +641,7 @@ const PosSecurityApp = {
 
       this.lastSyncTimeStr = new Date().toTimeString().slice(0, 8);
       this.setConnectionStatus("online");
-      if (notify) this.showToast("Data pos diperbarui.", "success", 2000);
+      if (notify) this.showToast("Data gerbang diperbarui.", "success", 2000);
     } catch (err) {
       this.setConnectionStatus("offline");
       if (notify) this.showToast(err.message, "error");
@@ -741,7 +753,7 @@ const PosSecurityApp = {
     if (filtered.length === 0) {
       const emptyMsg = q
         ? `Tidak ditemukan siswa dengan kata kunci "${this.escapeHtml(this.searchQuery.trim())}".`
-        : `Tidak ada data izin pada kategori ini.`;
+        : `Belum ada izin pada hari ini.`;
       container.innerHTML = `<div class="monitoring-empty">${emptyMsg}</div>`;
       return;
     }
@@ -782,9 +794,9 @@ const PosSecurityApp = {
         timeInfo = `<div class="mon-timestamps"><span>${keluarTxt}</span><span>${kembaliTxt}</span>${durasiHtml}</div>`;
 
         if (st === "disetujui") {
-          actionBtn = `<button type="button" class="btn-mon-manual" onclick="PosSecurityApp.manualRecord('${this.escapeHtml(item.id_izin)}', 'keluar')">Catat Keluar</button>`;
+          actionBtn = `<button type="button" class="btn-mon-manual" onclick="IzinKeluarApp.manualRecord('${this.escapeHtml(item.id_izin)}', 'keluar')">Catat Keluar</button>`;
         } else if (st === "sedang_keluar") {
-          actionBtn = `<button type="button" class="btn-mon-manual" onclick="PosSecurityApp.manualRecord('${this.escapeHtml(item.id_izin)}', 'kembali')">Catat Kembali</button>`;
+          actionBtn = `<button type="button" class="btn-mon-manual" onclick="IzinKeluarApp.manualRecord('${this.escapeHtml(item.id_izin)}', 'kembali')">Catat Kembali</button>`;
         }
       }
 
@@ -881,7 +893,7 @@ const PosSecurityApp = {
     const cleanQr = String(rawQr || "").trim();
     this.renderScanningPending(cleanQr);
 
-    const petugas = this.activeOfficer?.nama_security || "Pos Security";
+    const petugas = this.activeOfficer?.nama_petugas || "Petugas Gerbang";
     const cachedStudent = this.getCachedStudent(cleanQr);
 
     try {
@@ -1000,7 +1012,7 @@ const PosSecurityApp = {
   },
 
   async manualRecord(idIzin, aksi) {
-    const petugas = this.activeOfficer?.nama_security || "Pos Security";
+    const petugas = this.activeOfficer?.nama_petugas || "Petugas Gerbang";
     try {
       const res = await fetch(API_URL, {
         method: "POST",
@@ -1041,7 +1053,7 @@ const PosSecurityApp = {
           action: "catatGerbangIzin",
           id_izin: idIzin,
           aksi: "batal",
-          dicatat_oleh: this.activeOfficer?.nama_security || "Pos Security"
+          dicatat_oleh: this.activeOfficer?.nama_petugas || "Petugas Gerbang"
         })
       });
       const result = await res.json();
@@ -1155,4 +1167,4 @@ const PosSecurityApp = {
   }
 };
 
-document.addEventListener("DOMContentLoaded", () => PosSecurityApp.init());
+document.addEventListener("DOMContentLoaded", () => IzinKeluarApp.init());

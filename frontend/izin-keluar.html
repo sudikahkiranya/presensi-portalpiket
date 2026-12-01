@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pos Security | Presensi Keluar</title>
+  <title>Portal Izin Keluar | Presensi Gerbang</title>
   <link rel="icon" type="image/png" id="appFavicon" href="assets/logo_medcom.ico">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/pos-security.css">
+  <link rel="stylesheet" href="css/izin-keluar.css">
 </head>
 <body>
 
@@ -14,12 +14,12 @@
   <div id="topHeaderBanner">
     <div class="brand-title">
       <span id="headerNamaSekolah">SMK MedikaCom</span>
-      <span class="pos-badge-header">POS SECURITY</span>
+      <span class="pos-badge-header">PORTAL IZIN KELUAR</span>
     </div>
 
     <div class="left-controls">
       <!-- Status Pill: Online / Update / Offline -->
-      <div id="statusBar" class="status-pill online" onclick="PosSecurityApp.refreshDashboard(true)" title="Klik untuk refresh data">
+      <div id="statusBar" class="status-pill online" onclick="IzinKeluarApp.refreshDashboard(true)" title="Klik untuk refresh data">
         <span class="status-spinner" aria-hidden="true"></span>
         <span class="status-dot" aria-hidden="true"></span>
         <span id="statusText">Online</span>
@@ -27,7 +27,7 @@
 
       <!-- Theme Picker -->
       <div class="theme-picker-wrapper">
-        <button type="button" id="themePickerBtn" onclick="PosSecurityApp.toggleThemePopover(event)" title="Pilih Tema Warna" aria-label="Pilih Tema Warna">
+        <button type="button" id="themePickerBtn" onclick="IzinKeluarApp.toggleThemePopover(event)" title="Pilih Tema Warna" aria-label="Pilih Tema Warna">
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
             <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
@@ -39,14 +39,14 @@
         <div id="themePopover" class="theme-popover">
           <div class="theme-popover-header">Pilih Tema Warna</div>
           <div class="theme-color-grid">
-            <button type="button" class="color-swatch burgundyswatch active" data-theme="burgundy" onclick="PosSecurityApp.selectTheme('burgundy')"></button>
-            <button type="button" class="color-swatch greenswatch" data-theme="green" onclick="PosSecurityApp.selectTheme('green')"></button>
-            <button type="button" class="color-swatch blueswatch" data-theme="blue" onclick="PosSecurityApp.selectTheme('blue')"></button>
-            <button type="button" class="color-swatch orangeswatch" data-theme="orange" onclick="PosSecurityApp.selectTheme('orange')"></button>
-            <button type="button" class="color-swatch purpleswatch" data-theme="purple" onclick="PosSecurityApp.selectTheme('purple')"></button>
-            <button type="button" class="color-swatch goldswatch" data-theme="gold" onclick="PosSecurityApp.selectTheme('gold')"></button>
-            <button type="button" class="color-swatch blackswatch" data-theme="black" onclick="PosSecurityApp.selectTheme('black')"></button>
-            <button type="button" class="color-swatch whiteswatch" data-theme="white" onclick="PosSecurityApp.selectTheme('white')"></button>
+            <button type="button" class="color-swatch burgundyswatch active" data-theme="burgundy" onclick="IzinKeluarApp.selectTheme('burgundy')"></button>
+            <button type="button" class="color-swatch greenswatch" data-theme="green" onclick="IzinKeluarApp.selectTheme('green')"></button>
+            <button type="button" class="color-swatch blueswatch" data-theme="blue" onclick="IzinKeluarApp.selectTheme('blue')"></button>
+            <button type="button" class="color-swatch orangeswatch" data-theme="orange" onclick="IzinKeluarApp.selectTheme('orange')"></button>
+            <button type="button" class="color-swatch purpleswatch" data-theme="purple" onclick="IzinKeluarApp.selectTheme('purple')"></button>
+            <button type="button" class="color-swatch goldswatch" data-theme="gold" onclick="IzinKeluarApp.selectTheme('gold')"></button>
+            <button type="button" class="color-swatch blackswatch" data-theme="black" onclick="IzinKeluarApp.selectTheme('black')"></button>
+            <button type="button" class="color-swatch whiteswatch" data-theme="white" onclick="IzinKeluarApp.selectTheme('white')"></button>
           </div>
         </div>
       </div>
@@ -59,35 +59,35 @@
 
   <!-- AUTH & NETFLIX-STYLE PROFILE SELECTOR OVERLAY -->
   <div id="posAuthGate" class="auth-gate-backdrop">
-    <!-- SCREEN 1: GATE PIN AUTENTIKASI (IDENTIK PORTAL PIKET) -->
+    <!-- SCREEN 1: GATE PIN AUTENTIKASI -->
     <main id="pinGateCard" class="container-login">
-    <section class="login-visual" aria-label="Informasi sekolah">
+      <section class="login-visual" aria-label="Informasi sekolah">
         <div class="visual-copy">
-        <div class="visual-eyebrow">
+          <div class="visual-eyebrow">
             <span aria-hidden="true">✦</span> SISENSI
+          </div>
+          <p>Jikalau bisa tidak sulit kenapa harus tidak mudah.</p>
         </div>
-        <p>Jikalau bisa tidak sulit kenapa harus tidak mudah.</p>
-        </div>
-    </section>
+      </section>
 
-    <section class="login-content" aria-labelledby="posLoginTitle">
+      <section class="login-content" aria-labelledby="posLoginTitle">
         <header class="login-title-row">
-        <img src="./assets/logo_sekolah.png" class="logo" alt="Logo sekolah" onerror="this.style.display='none'">
-        <div class="login-heading">
+          <img src="./assets/logo_sekolah.png" class="logo" alt="Logo sekolah" onerror="this.style.display='none'">
+          <div class="login-heading">
             <h2 id="posLoginTitle">Portal Izin Keluar</h2>
-        </div>
+          </div>
         </header>
 
-        <form class="login-form" id="posPinForm" onsubmit="PosSecurityApp.submitPin(event)">
-        <div class="login-field">
+        <form class="login-form" id="posPinForm" onsubmit="IzinKeluarApp.submitPin(event)">
+          <div class="login-field">
             <label for="posPinInput">PIN Autentikasi</label>
             <div class="login-input-wrap">
-            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <rect x="4" y="10" width="16" height="11" rx="2"></rect>
                 <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
                 <path d="M12 14v3"></path>
-            </svg>
-            <input
+              </svg>
+              <input
                 type="password"
                 id="posPinInput"
                 class="login-input pin-auto-input"
@@ -97,47 +97,47 @@
                 placeholder="Masukkan PIN autentikasi"
                 autocomplete="one-time-code"
                 required
-            >
-            <button
+              >
+              <button
                 class="password-toggle"
                 type="button"
                 id="togglePosPin"
-                onclick="PosSecurityApp.togglePinVisibility()"
+                onclick="IzinKeluarApp.togglePinVisibility()"
                 aria-label="Tampilkan PIN"
                 title="Tampilkan PIN"
                 aria-pressed="false"
-            >
+              >
                 <svg id="posPinEyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path>
-                <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
                 </svg>
-            </button>
+              </button>
             </div>
-        </div>
+          </div>
 
-        <button type="submit" id="btnVerifyPin" class="login-btn">
+          <button type="submit" id="btnVerifyPin" class="login-btn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M10 17l5-5-5-5"></path>
-            <path d="M15 12H3"></path>
-            <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path>
+              <path d="M10 17l5-5-5-5"></path>
+              <path d="M15 12H3"></path>
+              <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path>
             </svg>
             <span>Masuk</span>
-        </button>
+          </button>
         </form>
 
         <div class="error-msg" id="pinErrorMsg" role="alert" aria-live="polite" style="display:none;"></div>
-    </section>
+      </section>
     </main>
 
     <!-- STEP 2: NETFLIX-STYLE WHO'S ON DUTY -->
     <div id="netflixProfileScreen" class="netflix-screen" style="display:none;">
       <div class="netflix-header">
         <h1>Siapa yang Bertugas?</h1>
-        <p>Pilih profil petugas security yang sedang berjaga di gerbang saat ini.</p>
+        <p>Pilih profil petugas yang sedang berjaga di gerbang saat ini.</p>
       </div>
       <div id="netflixProfileGrid" class="netflix-profile-grid"></div>
       <div class="netflix-footer">
-        <button type="button" class="btn-ghost-light" onclick="PosSecurityApp.lockPos()">← Kembali ke Input PIN</button>
+        <button type="button" class="btn-ghost-light" onclick="IzinKeluarApp.lockPortal()">← Kembali ke Input PIN</button>
       </div>
     </div>
   </div>
@@ -167,7 +167,6 @@
           <img id="idleSchoolLogo" class="logo-idle-mode" src="assets/logo_sekolah.png" alt="Logo Sekolah">
           <div class="idle-date-text" id="idleDateText">Memuat tanggal...</div>
           <div class="idle-clock-digital" id="idleClockText">00:00:00</div>
-          <!-- <div class="idle-hint-pill">Scan QR Presensi Siswa</div> -->
         </div>
 
         <!-- SCAN RESULT MODE -->
@@ -186,8 +185,8 @@
             <div id="scanTimeDigital" class="scan-time-digital">09:15:00</div>
             <div id="scanSubNote" class="scan-sub-note"></div>
 
-            <button type="button" id="btnUndoScan" class="btn-undo-scan" style="display: none;" onclick="PosSecurityApp.undoLastScan()">
-            ↩ Batalkan Scan (<span id="undoCountdown">10</span> detik)
+            <button type="button" id="btnUndoScan" class="btn-undo-scan" style="display: none;" onclick="IzinKeluarApp.undoLastScan()">
+              ↩ Batalkan Scan (<span id="undoCountdown">10</span> detik)
             </button>
           </div>
         </div>
@@ -202,13 +201,13 @@
 
           <div class="mon-toolbar-row">
             <div class="monitoring-filter-tabs" id="monitoringFilterTabs">
-              <button type="button" class="mon-tab active" data-filter="all" onclick="PosSecurityApp.setFilter('all')">
+              <button type="button" class="mon-tab active" data-filter="all" onclick="IzinKeluarApp.setFilter('all')">
                 Semua (<span id="fCountAll">0</span>)
               </button>
-              <button type="button" class="mon-tab" data-filter="sedang_keluar" onclick="PosSecurityApp.setFilter('sedang_keluar')">
+              <button type="button" class="mon-tab" data-filter="sedang_keluar" onclick="IzinKeluarApp.setFilter('sedang_keluar')">
                 Di Luar (<span id="fCountOut">0</span>)
               </button>
-              <button type="button" class="mon-tab" data-filter="selesai" onclick="PosSecurityApp.setFilter('selesai')">
+              <button type="button" class="mon-tab" data-filter="selesai" onclick="IzinKeluarApp.setFilter('selesai')">
                 Selesai (<span id="fCountDone">0</span>)
               </button>
             </div>
@@ -224,8 +223,8 @@
                 class="mon-search-input"
                 placeholder="Cari nama siswa..."
                 autocomplete="off"
-                oninput="PosSecurityApp.setSearchQuery(this.value)"
-                onkeydown="if(event.key==='Escape'){ PosSecurityApp.clearSearch(true); }"
+                oninput="IzinKeluarApp.setSearchQuery(this.value)"
+                onkeydown="if(event.key==='Escape'){ IzinKeluarApp.clearSearch(true); }"
               />
               <button
                 type="button"
@@ -233,18 +232,18 @@
                 class="mon-search-clear"
                 style="display: none;"
                 title="Hapus pencarian"
-                onclick="PosSecurityApp.clearSearch(true)"
+                onclick="IzinKeluarApp.clearSearch(true)"
               >&times;</button>
             </div>
           </div>
         </div>
 
-        <!-- Active Security Officer (Borderless: Foto di atas, Nama di bawah) -->
+        <!-- Active Officer (Borderless: Foto di atas, Nama di bawah) -->
         <div class="officer-switcher-wrapper">
-          <button type="button" id="activeOfficerBtn" class="officer-profile-card-btn" onclick="PosSecurityApp.toggleOfficerPopover(event)" title="Klik untuk ganti petugas jaga">
+          <button type="button" id="activeOfficerBtn" class="officer-profile-card-btn" onclick="IzinKeluarApp.toggleOfficerPopover(event)" title="Klik untuk ganti petugas jaga">
             <div class="officer-avatar-box">
               <img id="activeOfficerPhoto" src="" alt="Foto Petugas" style="display:none;">
-              <span id="activeOfficerInitials" class="officer-avatar-initials">SC</span>
+              <span id="activeOfficerInitials" class="officer-avatar-initials">PT</span>
             </div>
             <span id="activeOfficerName" class="officer-card-name">Pilih Petugas</span>
           </button>
@@ -253,13 +252,13 @@
             <div class="officer-popover-header">Ganti Petugas Jaga</div>
             <div id="officerQuickList" class="officer-quick-list"></div>
             <hr class="popover-divider">
-            <button type="button" class="popover-action-btn" onclick="PosSecurityApp.openProfileScreen()">
+            <button type="button" class="popover-action-btn" onclick="IzinKeluarApp.openProfileScreen()">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
               Layar Pilih Profil
             </button>
-            <button type="button" class="popover-action-btn is-danger" onclick="PosSecurityApp.lockPos()">
+            <button type="button" class="popover-action-btn is-danger" onclick="IzinKeluarApp.lockPortal()">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-              Kunci Pos (Reset PIN)
+              Kunci Portal (Reset PIN)
             </button>
           </div>
         </div>
@@ -278,22 +277,21 @@
       <div class="toast-title" id="toastTitle">Informasi</div>
       <div class="toast-message" id="toastMessage">Pesan</div>
     </div>
-    <button type="button" class="toast-close-btn" onclick="PosSecurityApp.hideToast()">✕</button>
+    <button type="button" class="toast-close-btn" onclick="IzinKeluarApp.hideToast()">✕</button>
   </div>
 
-  
-    <!-- LOADING OVERLAY MODERN MINIMALIS (DOTS ENGINE ALA PORTAL PIKET) -->
-    <div id="loadingOverlay" aria-hidden="true">
+  <!-- LOADING OVERLAY MODERN MINIMALIS -->
+  <div id="loadingOverlay" aria-hidden="true">
     <div class="loading-box">
-        <div class="dots">
+      <div class="dots">
         <span></span>
         <span></span>
         <span></span>
-        </div>
-        <div id="loadingText">Memverifikasi PIN...</div>
+      </div>
+      <div id="loadingText">Memverifikasi PIN...</div>
     </div>
-    </div>
+  </div>
 
-  <script src="js/pos-security.js"></script>
+  <script src="js/izin-keluar.js"></script>
 </body>
 </html>

@@ -2,6 +2,13 @@
   "buildCommand": null,
   "outputDirectory": "frontend",
   "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/pos-security",
+      "destination": "/izin-keluar",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/",
@@ -12,8 +19,8 @@
       "destination": "/dashboard.html"
     },
     {
-      "source": "/pos-security",
-      "destination": "/pos-security.html"
+      "source": "/izin-keluar",
+      "destination": "/izin-keluar.html"
     },
     {
       "source": "/(.*)",
