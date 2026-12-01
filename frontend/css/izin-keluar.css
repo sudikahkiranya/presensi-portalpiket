@@ -289,6 +289,142 @@ body {
   background: #f8fafc;
   transform: translateY(-1px);
 }
+/* ==========================================================================
+   UNIFIED HEADER BUTTONS, THEME POPOVER & INTERACTION HOVER (MATCH PORTAL SISWA)
+   ========================================================================== */
+@keyframes popoverFadeIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.header-icon-btn {
+  width: 40px !important;
+  height: 40px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  background: #ffffff !important;
+  border: none !important;
+  cursor: pointer;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+  color: var(--primary) !important;
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), background 0.2s ease !important;
+  flex-shrink: 0;
+}
+
+.header-icon-btn:hover {
+  transform: scale(1.08) !important;
+  background: #ffffff !important;
+}
+
+.header-icon-btn svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+/* Theme Popover Card */
+.theme-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 212px !important;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: 18px !important;
+  padding: 12px 14px 14px !important;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
+  z-index: 9500;
+  display: none;
+  box-sizing: border-box;
+}
+
+.theme-popover.open,
+.theme-popover.is-open {
+  display: block;
+  animation: popoverFadeIn 0.18s ease;
+}
+
+.theme-popover-title {
+  text-align: center !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  color: var(--text-dark) !important;
+  margin-bottom: 10px !important;
+  padding-bottom: 0 !important;
+  border-bottom: none !important;
+}
+
+.theme-swatches-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, 32px) !important;
+  gap: 8px !important;
+  justify-content: center !important;
+}
+
+.theme-swatch-btn {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  padding: 2px !important;
+  border-radius: 50% !important;
+  border: 2px solid #ffffff !important;
+  background: #ffffff !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.14) !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.theme-swatch-btn:hover {
+  background: #ffffff !important;
+  transform: scale(1.06) !important;
+}
+
+.theme-swatch-btn.active,
+.theme-swatch-btn.is-active {
+  background: #ffffff !important;
+  border: 2px solid #ffffff !important;
+  box-shadow: 0 0 0 2px var(--primary) !important;
+}
+
+.swatch-circle {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 50% !important;
+  display: block !important;
+  flex-shrink: 0;
+}
+
+/* Efek Hover Seragam pada Input & Tombol Utama */
+input[type="text"]:focus,
+input[type="password"]:focus,
+select:focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px var(--theme-glow) !important;
+  outline: none;
+}
+
+.btn-mon-manual {
+  border: 1.5px solid var(--primary) !important;
+  color: var(--primary) !important;
+  background: #ffffff !important;
+  border-radius: 10px !important;
+  font-weight: 700 !important;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.18s ease !important;
+}
+
+.btn-mon-manual:hover:not(:disabled) {
+  background: var(--primary) !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+}
 
 /* Active Officer Button (Borderless: Foto di atas, Nama di bawah) */
 .officer-profile-card-btn {
@@ -1444,141 +1580,4 @@ body {
 #statusBar.offline .status-dot {
   background: #ef4444;
   animation: breathingRedDot 2s infinite ease-in-out;
-}
-
-/* ==========================================================================
-   UNIFIED HEADER BUTTONS, THEME POPOVER & INTERACTION HOVER (MATCH PORTAL SISWA)
-   ========================================================================== */
-@keyframes popoverFadeIn {
-  from { opacity: 0; transform: translateY(-6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.header-icon-btn {
-  width: 40px !important;
-  height: 40px !important;
-  padding: 0 !important;
-  border-radius: 50% !important;
-  background: #ffffff !important;
-  border: none !important;
-  cursor: pointer;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
-  color: var(--primary) !important;
-  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), background 0.2s ease !important;
-  flex-shrink: 0;
-}
-
-.header-icon-btn:hover {
-  transform: scale(1.08) !important;
-  background: #ffffff !important;
-}
-
-.header-icon-btn svg {
-  width: 20px;
-  height: 20px;
-  display: block;
-  flex-shrink: 0;
-  pointer-events: none;
-}
-
-/* Theme Popover Card */
-.theme-popover {
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
-  width: 212px !important;
-  background: #ffffff;
-  border: 1px solid var(--border-light);
-  border-radius: 18px !important;
-  padding: 12px 14px 14px !important;
-  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
-  z-index: 9500;
-  display: none;
-  box-sizing: border-box;
-}
-
-.theme-popover.open,
-.theme-popover.is-open {
-  display: block;
-  animation: popoverFadeIn 0.18s ease;
-}
-
-.theme-popover-title {
-  text-align: center !important;
-  font-size: 12.5px !important;
-  font-weight: 700 !important;
-  color: var(--text-dark) !important;
-  margin-bottom: 10px !important;
-  padding-bottom: 0 !important;
-  border-bottom: none !important;
-}
-
-.theme-swatches-grid {
-  display: grid !important;
-  grid-template-columns: repeat(4, 32px) !important;
-  gap: 8px !important;
-  justify-content: center !important;
-}
-
-.theme-swatch-btn {
-  width: 32px !important;
-  height: 32px !important;
-  min-width: 32px !important;
-  padding: 2px !important;
-  border-radius: 50% !important;
-  border: 2px solid #ffffff !important;
-  background: #ffffff !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  cursor: pointer;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.14) !important;
-  transition: transform 0.15s ease, box-shadow 0.15s ease !important;
-}
-
-.theme-swatch-btn:hover {
-  background: #ffffff !important;
-  transform: scale(1.06) !important;
-}
-
-.theme-swatch-btn.active,
-.theme-swatch-btn.is-active {
-  background: #ffffff !important;
-  border: 2px solid #ffffff !important;
-  box-shadow: 0 0 0 2px var(--primary) !important;
-}
-
-.swatch-circle {
-  width: 100% !important;
-  height: 100% !important;
-  border-radius: 50% !important;
-  display: block !important;
-  flex-shrink: 0;
-}
-
-/* Efek Hover Seragam pada Input & Tombol Utama */
-input[type="text"]:focus,
-input[type="password"]:focus,
-select:focus {
-  border-color: var(--primary) !important;
-  box-shadow: 0 0 0 3px var(--theme-glow) !important;
-  outline: none;
-}
-
-.btn-mon-manual {
-  border: 1.5px solid var(--primary) !important;
-  color: var(--primary) !important;
-  background: #ffffff !important;
-  border-radius: 10px !important;
-  font-weight: 700 !important;
-  transition: background-color 0.2s ease, color 0.2s ease, transform 0.18s ease !important;
-}
-
-.btn-mon-manual:hover:not(:disabled) {
-  background: var(--primary) !important;
-  color: #ffffff !important;
-  transform: translateY(-1px);
 }
