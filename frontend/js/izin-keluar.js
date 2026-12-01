@@ -9,6 +9,8 @@ const STUDENTS_CACHE_KEY = "izin_keluar_students_cache_v2";
 const OFFICER_PHOTOS_CACHE_KEY = "izin_keluar_officer_photos_v1";
 const SMART_POLL_INTERVAL_MS = 60000; // 1 menit
 const SYSTEM_CONFIG_CACHE_KEY = "sisensi_system_config_v1";
+const IZIN_DATA_CACHE_KEY = "izin_keluar_data_cache_v1";
+const IZIN_OFFLINE_QUEUE_KEY = "izin_keluar_offline_queue_v1";
 
 const IzinKeluarApp = {
   users: [],
@@ -34,11 +36,13 @@ const IzinKeluarApp = {
     this.bindEvents();
     this.preloadCachedOfficerPhotos();
     this.loadStudentsCache();
+    this.loadIzinLocalCache();
     this.restoreDailySession();
 
     if (!navigator.onLine) this.setConnectionStatus("offline");
     window.addEventListener("offline", () => this.setConnectionStatus("offline"));
-    window.addEventListener("online", () => {
+    window.addEventListener("online", async () => {
+      await this.flushOfflineQueue();
       if (this.activeOfficer) this.refreshDashboard(false);
       else this.setConnectionStatus("online");
     });
@@ -686,13 +690,123 @@ const IzinKeluarApp = {
     return this.studentsMap[cleanId] || null;
   },
 
-  async refreshDashboard(notify = false) {
+  /* --- HELPER CACHE & ANTREAN OFFLINE --- */
+  getOfflineQueue() {
+    try {
+      const today = this.getTodayKey();
+      const raw = JSON.parse(localStorage.getItem(IZIN_OFFLINE_QUEUE_KEY) || "null");
+      if (raw && raw.date === today && Array.isArray(raw.items)) return raw.items;
+    } catch (e) {}
+    return [];
+  },
+
+  saveOfflineQueue(items) {
+    localStorage.setItem(IZIN_OFFLINE_QUEUE_KEY, JSON.stringify({
+      date: this.getTodayKey(),
+      items
+    }));
+    if (!navigator.onLine) this.setConnectionStatus("offline");
+  },
+
+  loadIzinLocalCache() {
+    try {
+      const today = this.getTodayKey();
+      const raw = JSON.parse(localStorage.getItem(IZIN_DATA_CACHE_KEY) || "null");
+      if (raw && raw.date === today && Array.isArray(raw.data)) {
+        this.izinList = raw.data;
+        this.updateCounters();
+        this.renderMonitoringList();
+      }
+    } catch (e) {}
+  },
+
+  saveIzinLocalCache() {
+    try {
+      localStorage.setItem(IZIN_DATA_CACHE_KEY, JSON.stringify({
+        date: this.getTodayKey(),
+        data: this.izinList
+      }));
+    } catch (e) {}
+  },
+
+  setConnectionStatus(state) {
+    const statusBar = document.getElementById("statusBar");
+    const statusText = document.getElementById("statusText");
+    if (!statusBar || !statusText) return;
+
+    statusBar.classList.remove("online", "updating", "offline");
+    statusBar.classList.add(state);
+
+    const queueLen = this.getOfflineQueue().length;
+
+    if (state === "updating") {
+      statusText.textContent = queueLen > 0 ? `Sync (${queueLen})` : "Update";
+      statusBar.title = "Sedang menyinkronkan data...";
+    } else if (state === "online") {
+      statusText.textContent = "Online";
+      const syncInfo = this.lastSyncTimeStr ? `Terakhir diperbarui: ${this.lastSyncTimeStr} • ` : "";
+      statusBar.title = `${syncInfo}Klik untuk refresh data`;
+    } else {
+      statusText.textContent = queueLen > 0 ? `Offline (${queueLen})` : "Offline";
+      statusBar.title = queueLen > 0
+        ? `${queueLen} catatan menunggu koneksi internet`
+        : "Koneksi terputus • Gunakan tombol Catat Keluar/Kembali";
+    }
+  },
+
+  async flushOfflineQueue() {
+    const queue = this.getOfflineQueue();
+    if (!queue.length || !navigator.onLine) return;
+
+    this.setConnectionStatus("updating");
+    const remaining = [];
+
+    for (let i = 0; i < queue.length; i++) {
+      const item = queue[i];
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "catatGerbangIzin",
+            id_izin: item.id_izin,
+            aksi: item.aksi,
+            dicatat_oleh: item.dicatat_oleh,
+            waktu_lokal: item.waktu_lokal,
+            manual_fallback: true
+          })
+        });
+        const result = await res.json();
+        if (!result || result.success !== true) {
+          // Jika ditolak karena sudah tercatat sebelumnya, anggap selesai agar tidak nyangkut
+          console.warn("Skip item antrean:", result?.message);
+        }
+      } catch (err) {
+        // Jika putus lagi di tengah jalan, simpan sisa antrean
+        remaining.push(...queue.slice(i));
+        this.saveOfflineQueue(remaining);
+        this.setConnectionStatus("offline");
+        return;
+      }
+    }
+
+    this.saveOfflineQueue([]);
+    this.showToast(`${queue.length} catatan offline berhasil disinkronkan.`, "success", 2500);
+  },
+  
+async refreshDashboard(notify = false) {
     if (this.isFetching) return;
 
     if (!navigator.onLine) {
+      this.loadIzinLocalCache();
       this.setConnectionStatus("offline");
-      if (notify) this.showToast("Koneksi internet terputus.", "error");
+      if (notify) this.showToast("Mode Offline — menampilkan data lokal.", "info");
       return;
+    }
+
+    // Pastikan antrean offline terkirim dulu sebelum tarik data server
+    if (this.getOfflineQueue().length > 0) {
+      await this.flushOfflineQueue();
     }
 
     this.isFetching = true;
@@ -718,6 +832,7 @@ const IzinKeluarApp = {
       }
 
       this.izinList = Array.isArray(result.data) ? result.data : [];
+      this.saveIzinLocalCache();
       this.preloadApprovedStudentPhotos();
       this.updateCounters();
       this.renderMonitoringList();
@@ -726,9 +841,10 @@ const IzinKeluarApp = {
       this.setConnectionStatus("online");
       if (notify) this.showToast("Data gerbang diperbarui.", "success", 2000);
     } catch (err) {
+      this.loadIzinLocalCache();
       this.setConnectionStatus("offline");
       if (notify) {
-        const msg = err.name === "AbortError" ? "Koneksi timeout (server tidak merespons)." : err.message;
+        const msg = err.name === "AbortError" ? "Koneksi timeout (mode offline aktif)." : err.message;
         this.showToast(msg, "error");
       }
     } finally {
@@ -745,6 +861,7 @@ const IzinKeluarApp = {
     } else {
       this.izinList.unshift(updatedItem);
     }
+    this.saveIzinLocalCache();
     this.updateCounters();
     this.renderMonitoringList();
   },
@@ -975,6 +1092,14 @@ const IzinKeluarApp = {
 
   async handleQrScan(rawQr) {
     if (this.isScanning) return;
+
+    if (!navigator.onLine) {
+      this.setConnectionStatus("offline");
+      this.showToast("Mode Offline: gunakan tombol Catat Keluar / Catat Kembali di daftar kanan.", "info", 3500);
+      document.getElementById("qrScanInput")?.focus();
+      return;
+    }
+
     this.isScanning = true;
 
     const cleanQr = String(rawQr || "").trim();
@@ -1091,15 +1216,56 @@ const IzinKeluarApp = {
     } catch (err) {
       this.flashBody("flash-error");
       this.resetToIdle();
-      this.showToast("Gagal terhubung ke server: " + err.message, "error");
+      this.setConnectionStatus("offline");
+      this.showToast("Koneksi terputus: gunakan tombol Catat Keluar / Catat Kembali di daftar kanan.", "error", 3500);
     } finally {
       this.isScanning = false;
       document.getElementById("qrScanInput")?.focus();
     }
   },
 
+recordOfflineAction(idIzin, aksi, petugas) {
+    const target = this.izinList.find(i => i.id_izin === idIzin);
+    if (!target) {
+      this.showToast("Data izin tidak ditemukan di cache lokal.", "error");
+      return;
+    }
+
+    const nowStr = new Date().toTimeString().slice(0, 8);
+    const updated = { ...target, updated_at: new Date().toISOString() };
+
+    if (aksi === "keluar") {
+      updated.status_izin = "sedang_keluar";
+      updated.waktu_keluar = nowStr;
+      updated.dicatat_keluar_oleh = petugas;
+    } else if (aksi === "kembali") {
+      updated.status_izin = "selesai";
+      updated.waktu_kembali = nowStr;
+      updated.dicatat_kembali_oleh = petugas;
+    }
+
+    const queue = this.getOfflineQueue();
+    queue.push({
+      id_izin: idIzin,
+      aksi,
+      dicatat_oleh: petugas,
+      waktu_lokal: nowStr
+    });
+
+    this.upsertIzinLocal(updated);
+    this.saveOfflineQueue(queue);
+    this.setConnectionStatus("offline");
+    this.showToast(`Tersimpan offline (${nowStr}). Akan disinkronkan saat online.`, "info", 3000);
+  },
+
   async manualRecord(idIzin, aksi) {
     const petugas = this.activeOfficer?.nama_petugas || "Petugas Gerbang";
+
+    if (!navigator.onLine) {
+      this.recordOfflineAction(idIzin, aksi, petugas);
+      return;
+    }
+
     try {
       const res = await fetch(API_URL, {
         method: "POST",
@@ -1122,7 +1288,12 @@ const IzinKeluarApp = {
         await this.refreshDashboard(false);
       }
     } catch (err) {
-      this.showToast(err.message, "error");
+      // Fallback otomatis ke offline jika fetch gagal karena RTO/DC
+      if (!navigator.onLine || err instanceof TypeError || /failed to fetch/i.test(err?.message || "")) {
+        this.recordOfflineAction(idIzin, aksi, petugas);
+      } else {
+        this.showToast(err.message, "error");
+      }
     }
   },
 
