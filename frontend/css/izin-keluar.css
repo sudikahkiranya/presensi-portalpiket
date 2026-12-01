@@ -77,6 +77,7 @@ body[data-theme="stone"] {
   --bg-page: #F5F3F0;
 }
 
+
 /* Alias otomatis agar seluruh class lama di Portal Izin Keluar sinkron */
 :root,
 html[data-theme],
@@ -85,6 +86,7 @@ body[data-theme] {
   --theme-primary-hover: var(--primary-hover);
   --theme-primary-soft: var(--primary-soft);
   --theme-bg: var(--bg-page);
+  --theme-bg-canvas: var(--bg-page);
   --theme-surface-soft: rgba(var(--theme-glow-rgb), 0.08);
   --theme-border-soft: rgba(var(--theme-glow-rgb), 0.24);
   --theme-ring: rgba(var(--theme-glow-rgb), 0.28);
@@ -289,20 +291,6 @@ body {
   background: #f8fafc;
   transform: translateY(-1px);
 }
-.theme-popover {
-  position: absolute; top: calc(100% + 10px); right: 0;
-  background: #fff; border-radius: 14px; padding: 14px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.16); border: 1px solid #e2e8f0;
-  width: 175px; opacity: 0; pointer-events: none; transform: translateY(-6px);
-  transition: all 0.2s ease; z-index: 1200;
-}
-.theme-popover.is-open { opacity: 1; pointer-events: auto; transform: translateY(0); }
-.theme-popover-header { font-size: 11px; font-weight: 800; color: #64748b; text-align: center; margin-bottom: 10px; text-transform: uppercase; }
-.theme-color-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; justify-items: center; }
-.color-swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; cursor: pointer; }
-.color-swatch.active { box-shadow: 0 0 0 2px var(--theme-primary); transform: scale(1.1); }
-.burgundyswatch { background: #824653; } .greenswatch { background: #15803d; } .blueswatch { background: #1d4ed8; } .orangeswatch { background: #c2410c; }
-.purpleswatch { background: #7e22ce; } .goldswatch { background: #b45309; } .blackswatch { background: #1e293b; } .whiteswatch { background: #f8fafc; }
 
 /* Active Officer Button (Borderless: Foto di atas, Nama di bawah) */
 .officer-profile-card-btn {
@@ -1450,16 +1438,6 @@ body {
   }
 }
 
-#statusBar.offline {
-  background: #fef2f2;
-  border-color: #fecaca;
-  color: #dc2626;
-}
-#statusBar.offline .status-dot {
-  background: #ef4444;
-  animation: breathingRedDot 2s infinite ease-in-out;
-}
-
 /* ==========================================================================
    UNIFIED HEADER BUTTONS, THEME POPOVER & INTERACTION HOVER (MATCH PORTAL SISWA)
    ========================================================================== */
@@ -1514,20 +1492,34 @@ body {
   box-sizing: border-box;
 }
 
-.theme-popover.open,
-.theme-popover.is-open {
-  display: block;
-  animation: popoverFadeIn 0.18s ease;
+.theme-picker-wrapper {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  width: auto !important;
+  flex: 0 0 auto !important;
 }
 
-.theme-popover-title {
-  text-align: center !important;
-  font-size: 12.5px !important;
-  font-weight: 700 !important;
-  color: var(--text-dark) !important;
-  margin-bottom: 10px !important;
-  padding-bottom: 0 !important;
-  border-bottom: none !important;
+.theme-picker-wrapper > .theme-popover {
+  position: absolute !important;
+  top: calc(100% + 10px) !important;
+  right: 0 !important;
+  left: auto !important;
+  width: 212px !important;
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: 18px !important;
+  padding: 12px 14px 14px !important;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
+  z-index: 9500;
+  display: none !important;
+  box-sizing: border-box;
+}
+
+.theme-picker-wrapper > .theme-popover.open,
+.theme-picker-wrapper > .theme-popover.is-open {
+  display: block !important;
+  animation: popoverFadeIn 0.18s ease;
 }
 
 .theme-swatches-grid {
