@@ -35,6 +35,13 @@ const IzinKeluarApp = {
     this.preloadCachedOfficerPhotos();
     this.loadStudentsCache();
     this.restoreDailySession();
+
+    if (!navigator.onLine) this.setConnectionStatus("offline");
+    window.addEventListener("offline", () => this.setConnectionStatus("offline"));
+    window.addEventListener("online", () => {
+      if (this.activeOfficer) this.refreshDashboard(false);
+      else this.setConnectionStatus("online");
+    });
   },
 
   cleanupLegacyStorage() {
@@ -681,11 +688,23 @@ const IzinKeluarApp = {
 
   async refreshDashboard(notify = false) {
     if (this.isFetching) return;
+
+    if (!navigator.onLine) {
+      this.setConnectionStatus("offline");
+      if (notify) this.showToast("Koneksi internet terputus.", "error");
+      return;
+    }
+
     this.isFetching = true;
     this.setConnectionStatus("updating");
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
+
     try {
-      const res = await fetch(`${API_URL}?action=getDashboardIzinKeluar`);
+      const res = await fetch(`${API_URL}?action=getDashboardIzinKeluar`, {
+        signal: controller.signal
+      });
       const result = await res.json();
       if (!result || result.success !== true) throw new Error(result?.message || "Gagal memuat data.");
 
@@ -708,8 +727,12 @@ const IzinKeluarApp = {
       if (notify) this.showToast("Data gerbang diperbarui.", "success", 2000);
     } catch (err) {
       this.setConnectionStatus("offline");
-      if (notify) this.showToast(err.message, "error");
+      if (notify) {
+        const msg = err.name === "AbortError" ? "Koneksi timeout (server tidak merespons)." : err.message;
+        this.showToast(msg, "error");
+      }
     } finally {
+      clearTimeout(timeoutId);
       this.isFetching = false;
     }
   },
