@@ -222,6 +222,23 @@ const IzinKeluarApp = {
       if (dateEl) dateEl.textContent = dateStr;
       if (clockEl) clockEl.textContent = timeStr;
 
+      // Update rotasi jarum jam analog minimalis
+      const hours = now.getHours() % 12;
+      const minutes = now.getMinutes();
+      const seconds = now.getSeconds();
+
+      const secDeg = seconds * 6;
+      const minDeg = minutes * 6 + seconds * 0.1;
+      const hourDeg = hours * 30 + minutes * 0.5;
+
+      const hourEl = document.getElementById("clockHourHand");
+      const minEl = document.getElementById("clockMinuteHand");
+      const secEl = document.getElementById("clockSecondHand");
+
+      if (hourEl) hourEl.style.transform = `rotate(${hourDeg}deg)`;
+      if (minEl) minEl.style.transform = `rotate(${minDeg}deg)`;
+      if (secEl) secEl.style.transform = `rotate(${secDeg}deg)`;
+
       // Update live timer berjalan tiap detik khusus teks durasi siswa di luar
       if (!document.hidden) {
         document.querySelectorAll(".mon-duration-tag[data-waktu-keluar]").forEach(el => {
