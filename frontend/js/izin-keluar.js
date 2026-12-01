@@ -8,6 +8,7 @@ const THEME_STORAGE_KEY = "sisensi_active_theme";
 const STUDENTS_CACHE_KEY = "izin_keluar_students_cache_v2";
 const OFFICER_PHOTOS_CACHE_KEY = "izin_keluar_officer_photos_v1";
 const SMART_POLL_INTERVAL_MS = 60000; // 1 menit
+const SYSTEM_CONFIG_CACHE_KEY = "sisensi_system_config_v1";
 
 const IzinKeluarApp = {
   users: [],
@@ -28,6 +29,7 @@ const IzinKeluarApp = {
   init() {
     this.cleanupLegacyStorage();
     this.initTheme();
+    this.initSystemBranding();
     this.startLiveClock();
     this.bindEvents();
     this.preloadCachedOfficerPhotos();
@@ -49,6 +51,51 @@ const IzinKeluarApp = {
     return local.toISOString().split("T")[0];
   },
 
+  applySystemBranding(cfg = {}) {
+    const namaSekolah = String(cfg.nama_sekolah || "").trim();
+    const logoUrl = String(cfg.logo_sekolah_direct_url || cfg.logo_sekolah_url || "").trim();
+
+    if (namaSekolah) {
+      const subEl = document.getElementById("headerNamaSekolah");
+      if (subEl) subEl.textContent = namaSekolah;
+      document.title = `Portal Izin Keluar | ${namaSekolah}`;
+    }
+
+    if (logoUrl) {
+      ["headerBrandLogo", "loginSchoolLogo", "idleSchoolLogo"].forEach(id => {
+        const img = document.getElementById(id);
+        if (img) {
+          img.src = logoUrl;
+          img.style.display = "block";
+          img.onerror = () => { img.style.display = "none"; };
+        }
+      });
+
+      const favicon = document.getElementById("appFavicon");
+      if (favicon) favicon.href = logoUrl;
+    }
+  },
+
+  async initSystemBranding() {
+    // 1. Terapkan langsung dari cache lokal (0ms tanpa kedip)
+    try {
+      const cached = JSON.parse(localStorage.getItem(SYSTEM_CONFIG_CACHE_KEY) || "null");
+      if (cached) this.applySystemBranding(cached);
+    } catch (e) {}
+
+    // 2. Sinkronisasi terbaru dari config_sistem di background
+    try {
+      const res = await fetch(`${API_URL}?action=getConfigSistem`);
+      const result = await res.json();
+      if (result && result.success && result.data) {
+        this.applySystemBranding(result.data);
+        localStorage.setItem(SYSTEM_CONFIG_CACHE_KEY, JSON.stringify(result.data));
+      }
+    } catch (e) {
+      console.warn("Gagal memuat config_sistem:", e);
+    }
+  },
+  
   initTheme() {
     const saved = localStorage.getItem(THEME_STORAGE_KEY) || "burgundy";
     this.selectTheme(saved, false);
