@@ -83,7 +83,7 @@ body {
   max-width: 1360px;
   background: var(--theme-primary);
   border-radius: 0 0 16px 16px;
-  padding: 13px 26px;
+  padding: 14px 30px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -97,47 +97,50 @@ body {
 .brand-title {
   display: flex;
   align-items: center;
-  gap: 12px;
-  color: #ffffff;
+  gap: 16px;
+  font-family: 'Roboto', sans-serif;
 }
 
 .brand-logo-circle {
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 4px;
-  flex-shrink: 0;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  flex-shrink: 0;
+  overflow: hidden;
 }
 
 .brand-logo-circle img {
-  width: 100%;
-  height: 100%;
+  width: 40px;
+  height: 40px;
   object-fit: contain;
 }
 
 .brand-text-group {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  line-height: 1.25;
+  gap: 2px;
 }
 
 .brand-main-title {
-  font-size: 18px;
+  margin: 0;
+  font-family: 'Roboto', sans-serif;
+  font-size: 17px;
   font-weight: 700;
   color: #ffffff;
-  letter-spacing: -0.01em;
+  line-height: 1.2;
 }
 
 .brand-sub-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.85);
+  font-family: 'Roboto', sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.2;
 }
 
 .left-controls {
