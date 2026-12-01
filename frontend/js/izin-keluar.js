@@ -58,7 +58,7 @@ const IzinKeluarApp = {
     if (namaSekolah) {
       const subEl = document.getElementById("headerNamaSekolah");
       if (subEl) subEl.textContent = namaSekolah;
-      document.title = `Portal Izin Keluar | ${namaSekolah}`;
+      document.title = `Izin Keluar | ${namaSekolah}`;
     }
 
     if (logoUrl) {
@@ -95,7 +95,7 @@ const IzinKeluarApp = {
       console.warn("Gagal memuat config_sistem:", e);
     }
   },
-  
+
   initTheme() {
     const saved = localStorage.getItem(THEME_STORAGE_KEY) || "burgundy";
     this.selectTheme(saved, false);

@@ -83,7 +83,7 @@ body {
   max-width: 1360px;
   background: var(--theme-primary);
   border-radius: 0 0 16px 16px;
-  padding: 16px 28px;
+  padding: 13px 26px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -97,19 +97,19 @@ body {
 .brand-title {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   color: #ffffff;
 }
 
 .brand-logo-circle {
-  width: 50px;
-  height: 50px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 5px;
+  padding: 4px;
   flex-shrink: 0;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
@@ -128,14 +128,14 @@ body {
 }
 
 .brand-main-title {
-  font-size: 20px;
-  font-weight: 800;
+  font-size: 18px;
+  font-weight: 700;
   color: #ffffff;
   letter-spacing: -0.01em;
 }
 
 .brand-sub-title {
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
   color: rgba(255, 255, 255, 0.85);
 }
