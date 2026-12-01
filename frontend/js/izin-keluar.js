@@ -114,13 +114,19 @@ const IzinKeluarApp = {
 
   selectTheme(themeName, save = true) {
     const clean = String(themeName || "burgundy").toLowerCase();
+    document.documentElement.setAttribute("data-theme", clean);
     document.body.setAttribute("data-theme", clean);
-    document.querySelectorAll(".color-swatch").forEach(el => {
-      el.classList.toggle("active", el.dataset.theme === clean);
+
+    document.querySelectorAll(".theme-swatch-btn, .color-swatch").forEach(el => {
+      const val = el.dataset.themeVal || el.dataset.theme;
+      const isMatch = val === clean;
+      el.classList.toggle("active", isMatch);
+      el.classList.toggle("is-active", isMatch);
     });
+
     if (save) {
       localStorage.setItem(THEME_STORAGE_KEY, clean);
-      document.getElementById("themePopover")?.classList.remove("is-open");
+      document.getElementById("themePopover")?.classList.remove("is-open", "open");
     }
   },
 
