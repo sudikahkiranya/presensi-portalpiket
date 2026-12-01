@@ -16,6 +16,25 @@
     });
   })();
 </script>
+<script>
+  (function () {
+    const legacyMap = {
+      green: "olive",
+      blue: "denim",
+      orange: "umber",
+      purple: "burgundy",
+      gold: "ochre",
+      black: "espresso",
+      white: "stone"
+    };
+    const raw = localStorage.getItem("sisensi_active_theme") || "burgundy";
+    const savedTheme = legacyMap[raw] || raw;
+    document.documentElement.setAttribute("data-theme", savedTheme);
+    document.addEventListener("DOMContentLoaded", function () {
+      document.body.setAttribute("data-theme", savedTheme);
+    });
+  })();
+</script>
   <link rel="stylesheet" href="css/izin-keluar.css">
 </head>
 <body>
