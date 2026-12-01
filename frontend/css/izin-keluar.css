@@ -854,14 +854,18 @@ body {
   align-items: center;
   gap: 8px;
 }
+
 .idle-analog-clock {
   position: relative;
-  width: 148px;
-  height: 148px;
-  margin: 0 auto 16px auto;
+  width: 220px;
+  height: 220px;
+  margin: 0 auto 20px auto;
   border-radius: 50%;
   background: #ffffff;
-  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+  border: 4px solid #f8fafc;
+  box-shadow:
+    0 14px 34px rgba(15, 23, 42, 0.08),
+    0 0 0 1.5px var(--theme-border-soft, rgba(130, 70, 83, 0.16));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -869,10 +873,10 @@ body {
 
 .analog-watermark-logo {
   position: absolute;
-  width: 68px;
-  height: 68px;
+  width: 98px;
+  height: 98px;
   object-fit: contain;
-  opacity: 0.14;
+  opacity: 0.13;
   pointer-events: none;
   user-select: none;
 }
@@ -887,11 +891,11 @@ body {
 .clock-face {
   fill: none;
   stroke: #e2e8f0;
-  stroke-width: 2.5;
+  stroke-width: 1.8;
 }
 
 .clock-tick-major {
-  stroke: #64748b;
+  stroke: #475569;
   stroke-width: 2.2;
   stroke-linecap: round;
 }
@@ -909,17 +913,17 @@ body {
 
 .clock-hand-hour {
   stroke: #1e293b;
-  stroke-width: 3.6;
+  stroke-width: 3.4;
 }
 
 .clock-hand-minute {
   stroke: #334155;
-  stroke-width: 2.4;
+  stroke-width: 2.2;
 }
 
 .clock-hand-second {
   stroke: var(--theme-primary, #824653);
-  stroke-width: 1.5;
+  stroke-width: 1.4;
 }
 
 .clock-center-dot {
@@ -927,10 +931,31 @@ body {
   stroke: #ffffff;
   stroke-width: 1.2;
 }
-.idle-date-text { font-size: 14px; font-weight: 700; color: #64748b; }
-.idle-clock-digital { font-size: 34px; font-weight: 800; color: var(--theme-primary); letter-spacing: 1px; }
+
+.idle-date-text {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 8px;
+}
+
+.idle-clock-digital {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 16px;
+  border-radius: 999px;
+  background: var(--theme-surface-soft);
+  border: 1px solid var(--theme-border-soft);
+  color: var(--theme-primary);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
 .idle-hint-pill {
-  margin-top: 6px; padding: 6px 14px; border-radius: 999px;
+  margin-top: 8px; padding: 6px 14px; border-radius: 999px;
   background: var(--theme-surface-soft); border: 1px solid var(--theme-border-soft);
   color: var(--theme-primary); font-size: 12px; font-weight: 700;
 }
